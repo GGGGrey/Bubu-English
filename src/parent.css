@@ -474,6 +474,15 @@ dialog .tip {
   }
 }
 
+#tablet-voices,
+#sample-error a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #5b389a;
+  font-size: 15px;
+  text-underline-offset: 3px;
+}
 #offline .change {
   background: #deefe9;
   border-radius: 16px;

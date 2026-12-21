@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
+import { expanded, hashes } from './scripts/recordings.mjs'
 import { defineConfig } from 'vite'
 
 // Missing bilingual takes must fail the build instead of leaving a silent button.
@@ -28,25 +28,11 @@ function checkDialogue() {
   }
 }
 
-// The byte ranges in tracks.json are specific to one edition of each recording.
-function audioHashes() {
-  return Object.fromEntries(
-    readdirSync('public/audio')
-      .filter((file) => /\.(mp3|data)$/.test(file))
-      .map((file) => [
-        file,
-        createHash('sha256')
-          .update(readFileSync('public/audio/' + file))
-          .digest('base64'),
-      ]),
-  )
-}
-
 export default defineConfig(({ mode, command }) => {
   if (command === 'build') checkDialogue()
   return {
     base: mode === 'portable' ? '/' : './',
-    define: { __AUDIO_HASHES__: JSON.stringify(mode === 'production' ? audioHashes() : {}) },
+    define: { __AUDIO_HASHES__: JSON.stringify(mode === 'production' ? hashes : {}) },
     build: {
       target: ['es2022', 'safari16'],
       assetsInlineLimit: 0,
@@ -58,6 +44,22 @@ export default defineConfig(({ mode, command }) => {
       mode === 'portable'
         ? []
         : [
+            {
+              name: 'mp3-voices',
+              configureServer(server) {
+                server.middlewares.use('/audio', (req, res, next) => {
+                  const file = req.url?.split('?')[0].slice(1)
+                  const bytes = file && expanded.get(file)
+                  if (!bytes) return next()
+                  res.setHeader('Content-Type', 'audio/mpeg')
+                  res.end(bytes)
+                })
+              },
+              generateBundle() {
+                for (const [file, source] of expanded)
+                  this.emitFile({ type: 'asset', fileName: 'audio/' + file, source })
+              },
+            },
             {
               name: 'inline-game',
               apply: 'build',

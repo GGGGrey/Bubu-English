@@ -1,5 +1,6 @@
 // Bundle a no-install, touch-only version with every image, sound and font embedded.
 import { build } from 'vite'
+import { inlineRecordings } from './recordings.mjs'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 const lite = process.argv.includes('--lite')
@@ -39,16 +40,7 @@ const stylesheet = files.find((f) => f.fileName.endsWith('.css'))
 if (!entry || !stylesheet || entry.imports.length || entry.dynamicImports.length)
   throw Error('Expected a self-contained script and stylesheet')
 const css = stylesheet.source.toString()
-const sounds = readdirSync('public/audio')
-  .filter((f) => f.endsWith('.mp3') || f.endsWith('.data'))
-  .map((f) => {
-    const audio = b64(
-      readFileSync('public/audio/' + f),
-      f.endsWith('.mp3') ? 'audio/mpeg' : 'application/octet-stream',
-    )
-    return `<script type="text/plain" id="audio-${f}">${audio}</script>`
-  })
-  .join('\n')
+const sounds = inlineRecordings()
 const icon = b64(readFileSync('public/art/icon192.png'), 'image/png')
 const title = ['Credits.txt', 'Fredoka.txt']
   .map((file) => readFileSync('public/licenses/' + file, 'utf8'))

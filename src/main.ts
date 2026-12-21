@@ -163,6 +163,11 @@ function parent() {
     <section id="offline">
       <div class="pref-head"><strong role="status"></strong><button class="change" hidden></button></div>
       <progress hidden aria-label="保存进度"></progress><p class="guide"></p>
+      ${
+        document.getElementById('audio-find-blue.mp3')
+          ? '<p class="guide" id="bundled-voices">这个版本已内置全部中英文配音。</p>'
+          : '<a id="tablet-voices" href="./ipad.html">iPad 听不到角色说话？打开自带配音版</a>'
+      }
     </section>`
   }
   ${journal()}
@@ -247,7 +252,14 @@ function go(name: Scene, chapter?: number, route?: Route) {
     } else adventures[name](current)
   }
 }
+document.addEventListener('bubu-audio-unavailable', () => {
+  const failure = document.querySelector<HTMLElement>('#sample-error')
+  if (failure) failure.hidden = false
+  else notice('没能播放这句话，点气泡再听一次')
+})
 document.addEventListener('pointerdown', sound.unlock, true)
+// iPadOS can require the end of a touch to resume a suspended AudioContext.
+document.addEventListener('touchend', sound.unlock, { capture: true, passive: true })
 document.addEventListener('click', sound.unlock, true)
 document.addEventListener('keydown', (e) => {
   sound.unlock()

@@ -7,6 +7,14 @@ const core = release.core.map(resolve)
 const pictures = release.optional.filter((name) => name.endsWith('.webp')).map(resolve)
 const resources = new Set([...core, ...release.optional.map(resolve)])
 const index = resolve('index.html')
+const tablet = resolve('ipad.html')
+const tabletCore = [tablet, ...core.filter((path) => !path.startsWith(resolve('audio/')))]
+const clips = new Map(
+  Object.entries(release.clips).map(([name, [pack, start, end, version]]) => [
+    resolve('audio/' + name + '.mp3') + '?v=' + encodeURIComponent(version),
+    [resolve('audio/' + pack + '.data'), start, end],
+  ]),
+)
 const shortcuts = new Set([root.href, ...release.aliases.map(resolve)])
 const audio = new Map()
 const canonical = new Map()
@@ -39,7 +47,11 @@ async function download(cache, path, url = audio.get(path) || path) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 18000)
   try {
-    const res = await fetch(url, { cache: 'no-cache', signal: controller.signal })
+    // The tablet page just arrived in Safari. Reuse that response if possible.
+    const res = await fetch(url, {
+      cache: path === tablet ? 'force-cache' : 'no-cache',
+      signal: controller.signal,
+    })
     return await save(cache, path, res)
   } catch {
     return false
@@ -81,12 +93,11 @@ async function migrate(name) {
   for (const request of await previous.keys()) {
     const url = request.url
     if (!resources.has(url)) continue
-    if (url.endsWith('.webp')) {
-      const picture = await previous.match(request)
-      if (picture) await save(current, url, picture)
-    } else if (url.endsWith('.data') && audio.has(url)) {
-      const pack = await previous.match(request)
-      if (pack && pack.url === url) await current.put(previousPack(url), pack)
+    if (url.endsWith('.webp') || audio.has(url)) {
+      const cached = await previous.match(request)
+      if (!cached) continue
+      if (url.endsWith('.data') && cached.url === url) await current.put(previousPack(url), cached)
+      else await save(current, url, cached)
     }
   }
 }
@@ -108,15 +119,17 @@ let mode = ''
 const observers = new Set()
 async function inventory(cache) {
   const stored = new Set((await cache.keys()).map((req) => req.url))
-  const urls = mode === 'pictures' ? pictures : core
+  // The embedded game already contains every recording. Don't fetch them twice.
+  const required = stored.has(tablet) ? tabletCore : core
+  const urls = mode === 'pictures' ? pictures : required
   const count = (group) => group.filter((url) => stored.has(url)).length
   return {
     missing: urls.filter((url) => !stored.has(url)),
     status: {
       type: 'bubu-progress',
       mode,
-      core: count(core),
-      total: core.length,
+      core: count(required),
+      total: required.length,
       pictures: count(pictures),
       images: pictures.length,
     },
@@ -125,7 +138,8 @@ async function inventory(cache) {
 function tell(status) {
   for (const client of observers) client.postMessage(status)
 }
-async function prepare(cache) {
+async function prepare(cache, fromTablet) {
+  if (mode === 'core' && fromTablet && !(await cache.match(tablet))) await download(cache, tablet)
   const { missing, status } = await inventory(cache)
   tell(status)
   let failures = 0
@@ -147,10 +161,20 @@ async function handle(client, request) {
     client.postMessage((await inventory(cache)).status)
     return
   }
+  const fromTablet = request === 'core' && new URL(client.url).pathname === new URL(tablet).pathname
+  // A tab left open on the old homepage can start a regular install during
+  // controllerchange. Also finish the tablet installation in that case.
+  if (task && fromTablet) {
+    await task
+    if (await cache.match(tablet)) {
+      client.postMessage((await inventory(cache)).status)
+      return
+    }
+  }
   observers.add(client)
   if (!task) {
     mode = request
-    task = prepare(cache).finally(async () => {
+    task = prepare(cache, fromTablet).finally(async () => {
       mode = ''
       try {
         tell((await inventory(cache)).status)
@@ -169,17 +193,46 @@ self.addEventListener('message', (event) => {
     handle(event.source, request).catch(() => event.source.postMessage({ type: 'bubu-storage-error' })),
   )
 })
+// Serve one ordinary audio/mpeg response from an already verified local
+// archive. A live request never waits for a whole archive to download.
+async function spokenClip(request, [pack, start, end]) {
+  if (request.cache !== 'reload') {
+    try {
+      const archived = await caches.match(pack, { cacheName: key })
+      if (archived) {
+        const clip = (await archived.blob()).slice(start, end, 'audio/mpeg')
+        if (clip.size === end - start) return new Response(clip)
+      }
+    } catch {
+      /* Online playback is independent of browser storage. */
+    }
+  }
+  return fetch(request)
+}
 self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET' || request.headers.has('range')) return
   const url = new URL(request.url)
   if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return
   if (request.mode === 'navigate') url.search = ''
+  const clip = clips.get(url.href)
+  if (clip) {
+    event.respondWith(spokenClip(request, clip))
+    return
+  }
   const path = shortcuts.has(url.href) ? index : canonical.get(url.href) || url.href
   if (!resources.has(path)) return
   event.respondWith(
     (async () => {
       const cache = await caches.open(key).catch(() => null)
+      if (
+        request.mode === 'navigate' &&
+        (path === index || path === tablet) &&
+        request.cache !== 'reload'
+      ) {
+        const bundled = cache && (await cache.match(tablet).catch(() => null))
+        if (bundled) return bundled
+      }
       if (!url.search && audio.has(path) && path.endsWith('.data') && request.mode !== 'navigate') {
         // Only 2.0 asks for a pack without a version. An old, partially downloaded
         // installation must never slice a new recording with the old byte index.
@@ -188,7 +241,15 @@ self.addEventListener('fetch', (event) => {
       }
       const hit = request.cache !== 'reload' && cache && (await cache.match(path).catch(() => null))
       if (hit) return hit
-      const response = await fetch(request)
+      const response = await fetch(request).catch(async (error) => {
+        // A tablet opening an old home-screen bookmark may have only the regular
+        // offline installation. It can still play the identical local recordings.
+        if (cache && (path === tablet || path === index)) {
+          const original = (await cache.match(tablet)) || (await cache.match(index))
+          if (original) return original
+        }
+        throw error
+      })
       if (cache) {
         // Keep foreground play available even when Safari has run out of storage.
         try {

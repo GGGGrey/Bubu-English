@@ -28,6 +28,7 @@ export function languagePanel() {
       ${languages.map((lang) => `<label data-mode="${lang}"><input type="radio" name="language" value="${lang}" ${state.language === lang ? 'checked' : ''}/><span>${modes[lang][0]}</span></label>`).join('')}
     </div>
     <p id="language-desc" aria-live="polite">${modes[state.language][1]}</p>
+    <p id="sample-error" class="guide" role="status" hidden>语音没能播放，请再试一次。${import.meta.env.MODE !== 'portable' && !document.getElementById('audio-find-blue.mp3') ? '<a href="./ipad.html">打开自带配音版</a>' : ''}</p>
   </section>`
 }
 export function playAlongPanel() {
@@ -180,6 +181,7 @@ export function bindFamily(dialog: HTMLElement) {
     else about.textContent = modes[state.language][1]
   }
   function stop() {
+    get('#sample-error', dialog).hidden = true
     ++ticket
     silence()
     active = undefined

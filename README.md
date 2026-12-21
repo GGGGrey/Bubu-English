@@ -1,14 +1,14 @@
-# Bubu English · 布布奇妙世界 2.1
+# Bubu English · 布布奇妙世界 2.1.1
 
-**[▶ 开始玩](https://ggggrey.github.io/Bubu-English/voice.html)**　·　[常用首页](https://ggggrey.github.io/Bubu-English/)　·　[单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)　·　[亲子陪玩卡 PDF](docs/Bubu-English-family.pdf)　·　[语音选择](#选择语音)　·　[离线使用](#离线使用)
+**[▶ iPad 开始玩](https://ggggrey.github.io/Bubu-English/ipad.html)**　·　[常用首页](https://ggggrey.github.io/Bubu-English/)　·　[单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)　·　[亲子陪玩卡 PDF](docs/Bubu-English-family.pdf)　·　[语音选择](#选择语音)　·　[离线使用](#离线使用)
 
 和布布、露米一起玩英语。适合刚接触英语、还不识字的小朋友和大人共玩。听声音、选图片、动动手都能继续。全程可以不开麦克风。
 
-<a href="https://ggggrey.github.io/Bubu-English/voice.html"><img src="docs/bubu-home.jpg" width="720" alt="布布和露米站在七个可探索地点之间，地图左上角有指南针，右上角有星星书"></a>
+<a href="https://ggggrey.github.io/Bubu-English/ipad.html"><img src="docs/bubu-home.jpg" width="720" alt="布布和露米站在七个可探索地点之间，地图左上角有指南针，右上角有星星书"></a>
 
 ## 第一次怎么玩
 
-1. 在 iPad 的 Safari 打开[游戏](https://ggggrey.github.io/Bubu-English/voice.html)，建议横着拿。也支持手机竖屏。点一下画面后，浏览器才允许播放声音。
+1. 在 iPad 的 Safari 打开[自带配音版](https://ggggrey.github.io/Bubu-English/ipad.html)，建议横着拿。也支持手机竖屏。点一下画面后，浏览器才允许播放声音。
 2. 点左上角的**指南针**，选下方数字 **4**，点 **Play!** 开始「美味下午茶」。先把水果放进碗里，再试着做一杯奶昔。如果只想点单，可以直接点第四站 **Talk!**。
 3. 听到 **What would you like?**，让孩子自己选苹果或香蕉。选了苹果，角色会示范 **An apple, please.**，等一等，再把苹果递给孩子。想再听一遍就点苹果。两个选项都可以，孩子也可以只用手指一指。
 4. 下次吃水果时再拿出苹果和香蕉。大人问 **Apple or banana?**，孩子选好后交换角色，让孩子来开小店。
@@ -62,10 +62,12 @@
 
 ## 离线使用
 
+- **能听到音乐，听不到角色说话**时，联网打开 [iPad 自带配音版](https://ggggrey.github.io/Bubu-English/ipad.html)。567 段中英文配音和游戏一起载入，首次压缩传输约 6.3 MB。进度条消失后，点齿轮 → 角色语音 → 野餐对话 → 试听。听角色说话不需要开麦克风。
+- 旧主屏幕图标可以先联网打开，让游戏更新，再完全退出重开。在齿轮 → 离线使用里点「打开自带配音版」，这样能沿用同一入口的记录。看到「这个版本已内置全部中英文配音」就已切换成功。无需清除网站数据或删除旧图标。
 - iPad 上可在 Safari 里点「分享」→「添加到主屏幕」。**从以后要用的入口先联网打开一次**，浏览器和主屏幕版的存储可能相互独立。
 - 点齿轮，在「离线使用」里看到**可以离线玩了**，就能从同一入口离线用触摸玩、听配音和读故事。可再点**保存高清图**，整套约 6 MB。看到**配音和高清图已备好**后即可断网试开。浏览器可能在空间不足时清理缓存。
 - 如果提示内容未保存，联网后点**继续下载**。已校验的文件会保留。离线准备不包含麦克风识别模型。
-- 页面内嵌全部场景的预览图，进入场景才取高清图，解码成功后再替换。如果还听到旧版声音或只看到蓝底，请关闭旧标签页，用 Safari 直接打开[新版入口](https://ggggrey.github.io/Bubu-English/voice.html)。无需清空孩子的学习记录。
+- 页面内嵌全部场景的预览图，进入场景才取高清图，解码成功后再替换。如果还听到旧版声音或只看到蓝底，请关闭旧标签页，用 Safari 直接打开[新版入口](https://ggggrey.github.io/Bubu-English/ipad.html)。无需清空孩子的学习记录。
 - [单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)将预览图、配音和触摸游戏放进一个网页，约 9.2 MB。首次仍需连上 GitHub Pages。若整个域名无法访问，使用事先存好的离线版，或将完整包放到可访问的静态服务器。
 - **高清离线文件** `Bubu-English-offline.html` 可用现代桌面浏览器直接打开。单文件里的紫色喇叭负责重听，没有麦克风功能。部分手机文件预览器不运行 JavaScript，iPad 上建议通过 Safari 使用网页版。
 
@@ -94,11 +96,11 @@ npm start
 
 使用已经构建好的完整包时，解压后运行 `node server.mjs` 即可，无需安装依赖。打开 [http://localhost:3000](http://localhost:3000)。服务监听所有网络接口，只提供 `dist/` 中列明的文件，端口可用 `PORT` 修改。普通局域网 HTTP 可用触摸，离线安装和麦克风需要受信任的 HTTPS 或本机 localhost。
 
-- `npm run dev` 启动开发服务。`npm run build` 生成 `dist/`，包含常用首页、`voice.html`、`play.html`、`lite.html` 和离线资源清单。部署时保留所有子目录及同源资源。`.wasm` 使用 `application/wasm`，`.data` 使用 `application/octet-stream`。请勿直接双击 `dist/index.html`。
+- `npm run dev` 启动开发服务。`npm run build` 生成 `dist/`，包含常用首页、`voice.html`、`play.html`、`ipad.html`、`lite.html` 和离线资源清单。部署时保留所有子目录及同源资源。`.wasm` 使用 `application/wasm`，`.data` 使用 `application/octet-stream`。请勿直接双击 `dist/index.html`。
 - `npm run portable` 生成高清单文件。`npm run previews` 可用 ImageMagick 7 从场景更新内嵌的小图。日常构建无需安装图片工具。
 - `src/catalog.ts` 定义主题、绘本、词图和活动。`src/activity.ts` 管理重听、延时提示和反馈。`src/trail.ts` 处理路线和对话，`src/library.ts` 处理绘本和贴纸，`src/store.ts` 保存进度和安排复习。
 - `src/lines.json` 保存新台词，`src/tracks.json` 索引 `public/audio/*.data` 中的 524 段中英文配音，另有 43 个独立的 MP3。每段是可独立解码的 MP3。若自行录制替代素材，按台词键名提供 `<key>.mp3` 和 `<key>-zh.mp3`，运行 `node scripts/dialogue.mjs 录音目录` 重新打包。
-- 构建时会根据每份配音的内容生成版本号。页面按版本加载录音，离线缓存校验后才会保存。更新录音时要一并发布新网页、索引、音频和服务工作线程。新版本沿用原来的本机进度。
+- 构建时 `scripts/recordings.mjs` 还原每句完整的 MP3 并生成内容校验值。普通版按句播放，离线时由服务工作线程从已校验的本机包中取出单句。iPad 版和单文件版把每句配音直接放进网页，只解码需要的句子。`ipad.webmanifest` 让新建的主屏幕图标直接打开 `ipad.html`。更新录音时要一并发布新网页、索引、音频和服务工作线程。新版本沿用原来的本机进度。
 - `src/illustrations.ts` 控制高清图替换，`src/offline.ts` 和 `scripts/service-worker.js` 负责离线进度与下载校验。第三方字体、模型及依赖许可见 `public/licenses/` 或 `dist/licenses/`。
 - GitHub 的 `main` 保存源码，`gh-pages` 只保存构建出的静态游戏。[Pages 设置](https://github.com/GGGGrey/Bubu-English/settings/pages) 使用 **Deploy from a branch → gh-pages → / (root)**。在 `main` 提交并推送后运行 `npm run deploy`，然后在 [Actions](https://github.com/GGGGrey/Bubu-English/actions) 查看结果。`node scripts/deploy.mjs --dry-run` 只检查已构建的目录。
 
@@ -113,6 +115,7 @@ npm run test:trails
 npm run test:dialogue
 npm run test:language
 npm run test:recordings
+npm run test:ipad
 npm run test:layout
 npm run test:images
 npm run test:pages
@@ -124,6 +127,7 @@ npm run test:portable
 ```
 
 - `test:adventures` 逐关点按或拖动，检查绘本分支、收藏和进度。`AUDIBLE=1` 保留声音。`test:trails` 覆盖全部主题、28 个回答和中断后继续。`test:dialogue` 逐段解码新配音，检查跟说等待、自动朗读及后台暂停。`test:language` 检查配音顺序、三种模式和亲子口令。`test:recordings` 检查家长试听、分场景停顿、声音中断、进度和音频版本。
+- `test:ipad` 模拟语音包下载失败、单句损坏、所有外部音频被拦截、两种入口单独安装后断网重开。测试会校验配音内容，关闭背景音乐，在浏览器的音频输出端检测角色声音信号。
 - `test:layout` 检查横竖屏下各入口是否可见和可点。`test:images` 模拟只收到网页、插图损坏或传输停滞。`test:pages` 检查线上路径、安装和离线重开。`test:offline` 使用本机构建模拟资源损坏、补下载及高清离线游玩。
 - 如需检查从 2.0 迁移，把 `gh-pages` 上的 `bcadd6e8` 版本解压到单独的目录。用 `PREVIOUS_DIST=旧版站点目录 npm run test:upgrade` 验证两个版本同时打开、旧版缺少一组配音、学习记录保留和新版离线播放。
 - `test:privacy` 用浏览器模拟设备检查授权、拒绝和及时关麦。`test:voice` 将合成语音送入模拟麦克风测试实际模型。`test:portable` 在断网浏览器中仅提供单文件并检查音频和触摸。

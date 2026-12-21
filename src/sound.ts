@@ -1,5 +1,4 @@
 import { state } from './store'
-import tracks from './tracks.json'
 import type { Scene } from './store'
 
 let ctx: AudioContext | undefined
@@ -40,23 +39,28 @@ export function suspend() {
   silence()
   if (ctx) void ctx.suspend().catch(() => {})
 }
-// One request per story pack. Keep the packed bytes intact, since decodeAudioData detaches its input.
-const offsets: Record<string, (string | number)[]> = tracks
-const packs = new Map<string, Promise<ArrayBuffer>>()
 declare const __AUDIO_HASHES__: Record<string, string>
-async function bytes(file: string) {
-  // Older service workers may still control the first visit after an update.
-  // A versioned URL prevents decoding a different recording at the same byte range.
+
+// The tablet and portable editions store each complete MP3 inline. No fetch,
+// service worker or partial-buffer support is required to hear those voices.
+function embedded(text: string) {
+  const binary = atob(text)
+  const data = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) data[i] = binary.charCodeAt(i)
+  return data.buffer
+}
+
+async function download(file: string, retry: boolean) {
   const hash = __AUDIO_HASHES__[file]
-  const url =
-    import.meta.env.MODE === 'portable'
-      ? document.getElementById('audio-' + file)!.textContent!
-      : './audio/' + file + (hash ? '?v=' + encodeURIComponent(hash.slice(0, 12)) : '')
-  // A stalled fetch must be retryable from the same speech bubble.
+  const url = './audio/' + file + (hash ? '?v=' + encodeURIComponent(hash.slice(0, 12)) : '')
   const controller = new AbortController()
-  const timer = window.setTimeout(() => controller.abort(), 12000)
+  const timer = window.setTimeout(() => controller.abort(), retry ? 6000 : 4500)
   try {
-    const response = await fetch(url, { signal: controller.signal, integrity: hash && 'sha256-' + hash })
+    const response = await fetch(url, {
+      signal: controller.signal,
+      integrity: hash && 'sha256-' + hash,
+      cache: retry ? 'reload' : 'default',
+    })
     if (!response.ok || response.redirected || response.headers.get('content-type')?.includes('text/html'))
       throw Error('Audio unavailable')
     return await response.arrayBuffer()
@@ -64,38 +68,41 @@ async function bytes(file: string) {
     clearTimeout(timer)
   }
 }
-async function recording(clip: string) {
-  const part = offsets[clip]
-  if (!part) return bytes(clip + '.mp3')
-  const file = part[0] + '.data'
-  if (!packs.has(file)) packs.set(file, bytes(file))
+
+// Fetch one small MP3 just like Find blue. A stale or incomplete response gets
+// one uncached attempt. Do not let a failed prefetch evict a newer request.
+async function decode(clip: string) {
+  const file = clip + '.mp3'
+  const local = document.getElementById('audio-' + file)?.textContent
+  if (local) {
+    try {
+      return await ctx!.decodeAudioData(embedded(local))
+    } catch {
+      // Recover the original line if the document was interrupted mid-clip.
+    }
+  }
+  if (import.meta.env.MODE === 'portable') throw Error('Incomplete recording')
   try {
-    const data = await packs.get(file)!
-    return data.slice(Number(part[1]), Number(part[2]))
-  } catch (error) {
-    packs.delete(file)
-    throw error
+    return await ctx!.decodeAudioData(await download(file, false))
+  } catch {
+    return ctx!.decodeAudioData(await download(file, true))
   }
 }
 function load(clip: string) {
-  if (!cache.has(clip)) {
-    const request = recording(clip)
-      .then((b) => ctx!.decodeAudioData(b))
-      .catch(() => {
-        const group = offsets[clip]?.[0]
-        if (group) packs.delete(group + '.data')
-        cache.delete(clip)
-        return null
-      })
-    // PCM can be dozens of times larger than a packed MP3. The source bytes stay cached.
-    if (cache.size >= 40) cache.delete(cache.keys().next().value!)
-    cache.set(clip, request)
-  } else {
-    const existing = cache.get(clip)!
+  const existing = cache.get(clip)
+  if (existing) {
     cache.delete(clip)
     cache.set(clip, existing)
+    return existing
   }
-  return cache.get(clip)!
+  const request = decode(clip).catch(() => {
+    if (cache.get(clip) === request) cache.delete(clip)
+    return null
+  })
+  // Bound decoded PCM memory on older devices.
+  if (cache.size >= 40) cache.delete(cache.keys().next().value!)
+  cache.set(clip, request)
+  return request
 }
 function enabled(clip: string) {
   return !!clip && (state.language !== 'english' || !clip.endsWith('-zh'))
@@ -160,7 +167,11 @@ export async function say(...clips: (string | number)[]) {
     }
     const buf = await item
     if (ticket !== seq) return false
-    if (!buf || document.hidden) continue
+    if (document.hidden) continue
+    if (!buf) {
+      if (!spoken) document.dispatchEvent(new Event('bubu-audio-unavailable'))
+      continue
+    }
     const source = ctx.createBufferSource()
     source.buffer = buf
     const gain = ctx.createGain()

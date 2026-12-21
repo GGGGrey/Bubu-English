@@ -1,6 +1,6 @@
 {
   "name": "bubu-english",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,7 @@
     "test:portable": "node tests/play.mjs --portable",
     "test": "node tests/play.mjs",
     "test:recordings": "node tests/recordings.mjs",
+    "test:ipad": "node tests/ipad.mjs",
     "test:language": "node tests/language.mjs",
     "test:adventures": "node tests/adventures.mjs",
     "test:trails": "node tests/trails.mjs",

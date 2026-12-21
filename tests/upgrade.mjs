@@ -129,9 +129,9 @@ try {
   await page.tap('#sample')
   await page.waitForFunction(() => window.order[0]?.id === 'talk-3-0')
   assert((await page.evaluate(() => window.trackHashes)).includes(expectedAudio))
-  assert(got.some(([d, f, v]) => d === next && f === 'audio/' + pack + '.data' && v.startsWith('?v=')))
+  assert(got.some(([d, f, v]) => d === next && f === 'audio/talk-3-0.mp3' && v.startsWith('?v=')))
   assert((await page.evaluate(() => caches.keys())).includes(previous))
-  console.log('A tab still controlled by v2.0 decoded the new recording at the correct range.')
+  console.log('A tab still controlled by v2.0 played the new standalone MP3.')
   await page.tap('#close')
   // Simulate a missing old pack with a valid new edition on the server.
   // The 2.0 tab must not play the wrong character from the middle of a new MP3.
