@@ -1,0 +1,707 @@
+/* Guided trips. The pictures are also direct shortcuts, even on a first visit. */
+.trail-view,
+.trail-scenery,
+.picnic-place {
+  position: absolute;
+  inset: 0;
+}
+.trail-scenery {
+  background: var(--back) center 45% / cover;
+  filter: saturate(0.92) blur(0.58vmin);
+  scale: 1.024;
+}
+.trail-scenery:after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(180deg, #36155427, #47277809 26%, #31135765 60%, #36237380);
+}
+.route-title,
+.speech-line {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: var(--top);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  min-height: var(--nav);
+  max-width: calc(100% - (var(--nav) + var(--side)) * 2 - 3vmin);
+  color: #633581;
+  background: linear-gradient(140deg, #fffbf3, #fff1d8);
+  font-size: clamp(24px, min(6.7vmin, 5.6vw), 72px);
+  box-shadow:
+    0 0.09em #f6bc66,
+    0 0.17em 0.3em #54205a69,
+    inset 0 0.08em 0.07em white;
+  border: var(--rim) solid #fffdfa;
+  border-radius: 1em;
+  justify-content: center;
+  padding: 0.23em 0.82em 0.28em;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+.route-title strong {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.route-title span,
+.speech-line small {
+  font:
+    600 0.44em/1.3 system-ui,
+    sans-serif;
+  color: #865c3d;
+}
+.waypoints {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(calc(100vw - 3 * var(--side)), 125vh, 1390px);
+}
+.waypoint {
+  display: grid;
+  position: relative;
+  place-items: center;
+  grid-template-columns: 100%;
+  width: 22%;
+  min-height: min(25vw, 31vh);
+  font-size: clamp(17px, min(2.42vw, 3.35vh), 38px);
+}
+.medallion {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 89%;
+  background: radial-gradient(ellipse at 47% 30%, #fffef8, #fff2d8 66%, #efcb85);
+  border: 0.7vmin solid #fffbea;
+  border-radius: 50%;
+  box-shadow:
+    0 0.8vmin #d6924f,
+    0 1.65vmin 1.58vmin #3c1c599c,
+    inset 0 -0.5vmin 0.55vmin #e5a45761;
+  padding: 5%;
+}
+.medallion b {
+  position: absolute;
+  left: 0;
+  top: 1%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(#ba81fb, #7a3ad8);
+  border-radius: 50%;
+  width: 29%;
+  aspect-ratio: 1;
+  border: 0.38vmin solid #fff7e5;
+  box-shadow: 0 0.1em #744298;
+  text-shadow: 0 0.075em #6435b7;
+  font-size: 1.26em;
+  font-weight: 650;
+}
+.waypoint.visited b {
+  background: linear-gradient(#ffcd4a, #f48510);
+  box-shadow: 0 0.1em #e9771c;
+}
+.waypoint.visited .i-star {
+  color: #fff4ab;
+  filter: drop-shadow(0 0.07em #e07703);
+}
+.waypoint.recommended .medallion {
+  box-shadow:
+    0 0.65vmin #eda023,
+    0 0 0 0.92vmin #ffd85c,
+    0 0 4.1vmin 1.3vmin #ffe169,
+    inset 0 -0.5vmin 0.55vmin #e59f42aa;
+}
+.waypoint.recommended .medallion:before {
+  content: '';
+  position: absolute;
+  inset: -9%;
+  border: 0.47vmin solid #fff7a8;
+  border-radius: 100%;
+  animation: trip-pulse 1.86s infinite;
+}
+@keyframes trip-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(0.93);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+.way-label {
+  display: block;
+  padding: 0.33em 0.59em 0.4em;
+  max-width: 113%;
+  border-radius: 1em;
+  background: linear-gradient(#ae70e8, #8544c6);
+  border: 0.36vmin solid #fff6e6;
+  color: white;
+  box-shadow:
+    0 0.108em #66309d,
+    0 0.23em 0.34em #3f155988;
+  text-shadow: 0 0.085em #54318b;
+  line-height: 1.02;
+  position: relative;
+  margin-top: -12%;
+  white-space: nowrap;
+}
+.recommended .way-label {
+  background: linear-gradient(#2ee4ad, #03a693);
+  box-shadow:
+    0 0.108em #0c737b,
+    0 0.23em 0.34em #21485588;
+  text-shadow: 0 0.085em #008282;
+}
+.waypoint:not(:last-child):after {
+  content: '';
+  position: absolute;
+  left: 99%;
+  top: 49%;
+  width: 20%;
+  height: 0;
+  border-top: 0.8vmin dotted #fff7be;
+  filter: drop-shadow(0 0.4vmin 0.35vmin #58385f);
+}
+.waypoint .medallion > .toy,
+.applause,
+.tiny-gem,
+.duck-pair,
+.jumping {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0.5vmin 0.32vmin #8e6c4d5c);
+}
+.medallion .i-talk {
+  position: absolute;
+  color: #06b2bd;
+  width: 67%;
+  height: 67%;
+  filter: drop-shadow(0 0.6vmin #00838f);
+}
+.tiny-gem .base,
+.tiny-gem .glint {
+  display: none;
+}
+.tiny-gem .gem-float {
+  position: static;
+  width: 88%;
+  height: auto;
+  transform: none;
+  animation: none;
+  translate: 0;
+}
+.tiny-gem .crystal {
+  width: 100%;
+  height: auto;
+}
+.duck-pair .toy {
+  position: absolute;
+  width: 69%;
+  height: 69%;
+  left: -7%;
+  top: 22%;
+}
+.duck-pair .toy + .toy {
+  left: 39%;
+  top: 10%;
+  scale: -1 1;
+}
+.applause svg {
+  position: absolute;
+  width: 49%;
+  left: 4%;
+  rotate: 20deg;
+}
+.applause svg + svg {
+  right: 4%;
+  left: auto;
+  scale: -1 1;
+  rotate: -20deg;
+}
+.jumping .toy {
+  animation: jump-cue 0.84s ease-in-out alternate infinite;
+}
+@keyframes jump-cue {
+  to {
+    translate: 0 -15%;
+    rotate: 8deg;
+  }
+}
+.medallion .sign,
+.picnic-options .sign {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.17em;
+  background: linear-gradient(#90df19, #32b40f);
+  color: white;
+  border-radius: 50%;
+  box-shadow:
+    0 0.125em #147d10,
+    inset 0 0.1em 0.24em #fff8;
+  text-shadow: 0 0.09em #157805;
+  width: 80%;
+  height: 80%;
+  font-size: min(4.45vmin, 3.7vw);
+}
+.sign b {
+  position: static;
+  inset: auto;
+  border: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none !important;
+  aspect-ratio: auto;
+  font-size: 1em;
+  text-shadow: inherit;
+}
+.sign.go b,
+.sign.stop b {
+  background: none;
+}
+.sign .icon {
+  font-size: 1.04em;
+  filter: drop-shadow(0 0.06em #44183377);
+}
+.medallion .sign.stop,
+.picnic-options .sign.stop {
+  background: linear-gradient(#ff8a63, #ff3834);
+  box-shadow:
+    0 0.125em #cd3319,
+    inset 0 0.1em 0.24em #fff8;
+  text-shadow: 0 0.09em #ba241a;
+}
+.trail-foot {
+  position: absolute;
+  bottom: var(--bottom);
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 2.5vmin;
+  width: 100%;
+}
+.go-row,
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4.8vmin;
+}
+#play-trip {
+  min-height: 54px;
+  height: 12.8vmin;
+  min-width: 32vmin;
+  padding: 0 0.88em;
+  font-size: clamp(26px, 6.05vmin, 62px);
+}
+.go-row .round,
+.picnic-table .round {
+  --nav: clamp(46px, 9.6vmin, 98px);
+  font-size: calc(var(--nav) * 0.48);
+}
+.strip {
+  background: #4a2b72bc;
+  padding: 0.4vmin 1.45vmin;
+  border: 2px solid #ffdff7a6;
+  border-radius: 18vmin;
+  gap: 0.24vmin;
+}
+.strip button {
+  width: clamp(39px, 7.75vmin, 92px);
+  aspect-ratio: 1;
+  position: relative;
+}
+.strip i {
+  display: grid;
+  place-items: center;
+  font-size: clamp(17px, 3.6vmin, 34px);
+  font-style: normal;
+  width: 85%;
+  height: 85%;
+  background: #a889c8a3;
+  color: white;
+  border-radius: 50%;
+}
+.strip .icon {
+  color: #ffe66d;
+}
+.strip [aria-pressed='true'] i {
+  color: #914514;
+  background: linear-gradient(#ffef79, #ffb021);
+  border: 0.38vmin solid #fff4c4;
+  box-shadow: 0 0.095em #d07519;
+}
+.strip [aria-pressed='true'] .icon {
+  color: white;
+}
+
+/* Two equally good answers. An open turn for the child follows each example. */
+.picnic-place {
+  background: var(--img-picnic) center center / 100% 100%;
+  left: 50%;
+  translate: -50%;
+  width: max(100%, min(134vh, 142vw));
+}
+.speech-line {
+  font-size: clamp(20px, min(5.42vmin, 4.55vw), 61px);
+  padding: 0.23em 0.98em 0.32em 0.85em;
+  min-height: 1.78em;
+  line-height: 1.05;
+}
+.speech-line .icon {
+  position: absolute;
+  right: 0.63em;
+  color: #c48157;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 0.45em;
+}
+.speech-line:after {
+  content: '';
+  position: absolute;
+  bottom: -0.45em;
+  left: 22%;
+  width: 0.7em;
+  height: 0.5em;
+  background: #fff3df;
+  clip-path: polygon(0 0, 100% 0, 67% 63%, 0 100%, 26% 42%);
+}
+[data-speaker='lumi'] .speech-line:after {
+  right: 22%;
+  left: auto;
+  scale: -1 1;
+}
+[data-speaker='both'] .speech-line:after {
+  display: none;
+}
+[data-speaker='bubu'] .speech-line {
+  color: #0a8082;
+}
+[data-phase='echo'] .speech-line {
+  color: #753bae;
+  box-shadow:
+    0 0.09em #e4af5c,
+    0 0 0.68em #fffbae,
+    inset 0 0.08em 0.07em white;
+}
+.picnic-table {
+  position: absolute;
+  inset: 63% 0 var(--bottom);
+  display: grid;
+  place-items: center;
+}
+.picnic-options {
+  display: flex;
+  gap: 10vmin;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.picnic-options button:not(.round) {
+  position: relative;
+  width: min(30vw, 31vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0.75vmin #e0ba81,
+    0 1.4vmin 1.5vmin #a75e2761,
+    inset 0 0 0 1.1vmin white;
+  background: radial-gradient(ellipse at 54% 51%, #f3e3c9 53%, #fff 64%, #fff7ec 70%);
+}
+.picnic-options button > span {
+  position: absolute;
+  inset: 3%;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0.7vmin 0.39vmin #52253046);
+}
+.picnic-options button > span > .toy {
+  position: absolute;
+  inset: 0;
+}
+.picnic-options .sign {
+  font-size: min(5vmin, 5vw);
+}
+.picnic-table #talk-next {
+  background: linear-gradient(#7ce9e3, #00b1ac);
+  color: #fff;
+  box-shadow:
+    0 0.09em #0a8b9c,
+    0 0.2em 0.21em #67444366;
+}
+.picnic-options .round {
+  transition: transform 0.25s;
+}
+[data-phase='model'] #talk-next {
+  visibility: hidden;
+}
+.echo-dots {
+  display: none;
+}
+[data-phase='echo'] .turn-open .echo-dots {
+  position: absolute;
+  display: flex;
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+  gap: 0.31em;
+  font-size: 4.6vmin;
+  padding: 0.15em 0.3em;
+  border-radius: 5em;
+  background: #493477bc;
+}
+.echo-dots i {
+  width: 0.46em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff3c5;
+  animation: my-turn 1s both;
+}
+.echo-dots i + i {
+  animation-delay: 1s;
+}
+.echo-dots i + i + i {
+  animation-delay: 2s;
+}
+@keyframes my-turn {
+  0% {
+    scale: 0.9;
+    opacity: 0.57;
+  }
+  35% {
+    scale: 1.12;
+    background: #ffe560;
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    background: #ffd837;
+    scale: 0.99;
+  }
+}
+.picnic-final {
+  display: flex;
+  align-items: center;
+  gap: 3vmin;
+  justify-content: center;
+  width: min(96vw, 124vh);
+}
+.picnic-final div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  background: linear-gradient(#fff9ee, #fff0d1);
+  text-align: center;
+  flex: 1;
+  padding: 0.5em 0.81em 0.68em;
+  border-radius: 3.4vmin;
+  max-width: 27em;
+  font-size: clamp(16px, 3.7vmin, 35px);
+  border: var(--rim) solid white;
+  box-shadow:
+    0 0.52vmin #eab874,
+    0 1.21vmin 1.55vmin #77433877;
+}
+.picnic-final div .icon {
+  position: absolute;
+  top: -0.65em;
+  left: -0.38em;
+  font-size: 1.65em;
+  color: #ffcc2f;
+  stroke: #fffbad;
+  filter: drop-shadow(0 0.1em #ce7c21);
+}
+.picnic-final b {
+  color: #087a78;
+}
+.picnic-final small {
+  color: #74482d;
+  font-size: 0.72em;
+  line-height: 1.46;
+  margin-top: 0.25em;
+}
+@media (max-aspect-ratio: 1/1) {
+  .route-title,
+  .speech-line {
+    font-size: min(5.65vw, 5.6vh);
+    padding: 0.39em 0.65em 0.42em;
+    width: 100%;
+    min-height: var(--nav);
+  }
+  .route-title span,
+  .speech-line small {
+    font-size: 0.59em;
+  }
+  .speech-line .icon {
+    display: none;
+  }
+  .waypoints {
+    top: 46%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    place-items: center;
+    width: min(96vw, 75vh);
+    row-gap: 1.5vh;
+  }
+  .waypoint {
+    font-size: clamp(14px, 3.85vw, 27px);
+    width: min(34vw, 26vh);
+  }
+  .waypoint:not(:last-child):after {
+    display: none;
+  }
+  .way-label {
+    font-size: 0.97em;
+  }
+  .trail-foot {
+    gap: 1.8vh;
+  }
+  .trail-foot #play-trip {
+    height: 14vw;
+    font-size: min(6.5vw, 5.2vh);
+    max-height: 9vh;
+  }
+  .go-row {
+    gap: 6vw;
+  }
+  .strip {
+    padding: 0.42vmin 1vw;
+  }
+  .strip button {
+    width: min(12vw, 7.6vh);
+  }
+  .strip i {
+    font-size: clamp(16px, 4.4vmin, 32px);
+  }
+  .picnic-place {
+    width: 158%;
+    height: 89%;
+    background-size: 100% 100%;
+    top: 5%;
+  }
+  .picnic-place:before,
+  .picnic-place:after {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    content: '';
+    height: 14%;
+    background: inherit;
+    transform: scaleY(-1);
+    background-size: 100% 716%;
+    background-position: top;
+  }
+  .picnic-place:before {
+    bottom: 99.95%;
+  }
+  .picnic-place:after {
+    top: 99.95%;
+    background-position: bottom;
+  }
+  .picnic-options {
+    gap: 8.6vw;
+  }
+  .picnic-options button:not(.round) {
+    width: min(38vw, 28vh);
+  }
+  .picnic-options .sign {
+    font-size: 6.5vw;
+  }
+  .picnic-table .round {
+    --nav: clamp(48px, 13.5vw, 84px);
+  }
+  .picnic-final {
+    gap: 2.25vw;
+  }
+  .picnic-final div {
+    padding: 0.65em 0.55em;
+  }
+  .picnic-final small {
+    font-size: clamp(14px, 3.9vw, 21px);
+  }
+  .medallion .sign {
+    font-size: 5vw;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  .waypoint {
+    width: min(39vw, 24vh);
+    font-size: 4.42vw;
+  }
+  .picnic-place {
+    width: 168%;
+    top: 13%;
+    height: 71%;
+  }
+  .picnic-place:before,
+  .picnic-place:after {
+    height: 25%;
+    background-size: 100% 415%;
+  }
+  .picnic-place:before {
+    background-size: 100% 690%;
+  }
+  .picnic-table {
+    top: 60%;
+  }
+  .picnic-options button:not(.round) {
+    width: 40vw;
+  }
+  #back-to-trip {
+    top: calc(var(--top) + var(--nav) + 1.6vh);
+  }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  .waypoint {
+    font-size: 3.9vh;
+    width: 21%;
+  }
+  .waypoints {
+    top: 45%;
+    width: 114vh;
+  }
+  .strip button {
+    width: 9.25vh;
+  }
+  .strip i {
+    font-size: 4.55vh;
+  }
+  .trail-foot {
+    gap: 1.6vh;
+  }
+  .route-title,
+  .speech-line {
+    top: 1.9vh;
+    font-size: 5.45vh;
+  }
+  #play-trip {
+    height: 13vh;
+    min-height: 43px;
+  }
+  .picnic-final div {
+    font-size: 4.8vh;
+  }
+}

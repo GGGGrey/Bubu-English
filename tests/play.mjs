@@ -81,9 +81,13 @@ try {
   assert.equal((await stats()).sound, false)
   await tap('#sound')
   for (const s of ['strawberry', 'dog', 'sing', 'water', 'rabbit']) {
+    const place = await page.getAttribute('#' + s, 'data-place')
     await tap('#' + s)
-    await shown('.peek.show')
+    await shown('#play.' + place + ' #phrase')
+    await tap('#home')
   }
+  await tap('#helloThere')
+  await shown('.peek.show')
   await snap('discover')
   assert.equal((await stats()).progress.discoveries.length, 5)
   await tap('#parent')

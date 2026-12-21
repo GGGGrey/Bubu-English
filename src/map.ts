@@ -1,20 +1,11 @@
 import { eyes } from './expressions'
-import { state, save } from './store'
+import { state } from './store'
 import { on, get, flash, play } from './scene'
 import type { Session } from './scene'
-import { chime } from './sound'
-import { narration } from './cues'
-import { burst, center } from './fx'
+import { guide, places } from './catalog'
+import { say } from './sound'
 import { icon } from './art'
 
-const stops = [
-  ['rabbit', '小兔子', 'Rabbit!'],
-  ['strawberry', '草莓小屋', 'Strawberry!'],
-  ['dog', '布布的小屋', 'Dog!'],
-  ['sing', '星星剧场', 'Twinkle, twinkle!'],
-  ['water', '溪流', 'Water!'],
-  ['helloThere', '听听怎么玩', 'Hello!'],
-]
 function entry(level: 'magic' | 'rescue') {
   const won = state.progress.wins[level] > 0
   const txt = level === 'magic' ? 'Magic' : 'Rescue'
@@ -30,42 +21,37 @@ export function mapScene(s: Session) {
     ${entry('magic')}${entry('rescue')}
     <button class="friend" id="bubu" aria-label="和布布去救援"></button>
     <button class="friend" id="lumi" aria-label="和露米变魔法"></button>
-    ${stops.map(([key, label]) => `<button class="secret" id="${key}" aria-label="${label}"></button>`).join('')}
-    </div><div class="peek" aria-live="polite" lang="en"></div>`
+    ${places
+      .map((name) => {
+        const [id, short, full] = guide[name]
+        const done = state.progress.chapters[name].filter(Boolean).length
+        return `<button class="secret destination destination-${name}" id="${id}" data-place="${name}" aria-label="${full} ${short}">
+        <span class="map-label big">${icon('play')}${short}${done ? '<i class="badge">' + icon('star') + '</i>' : ''}</span>
+      </button>`
+      })
+      .join('')}
+    <button class="secret" id="helloThere" aria-label="听听怎么玩"></button>
+    </div><div class="peek" aria-live="polite" lang="en"></div>
+    <button id="journey" class="round" aria-label="主题路线，和布布一起玩">${icon('compass')}</button>
+    <button id="shelf" aria-label="星星书，绘本、选关和贴纸" class="round">${icon('book')}${icon('star')}</button>`
   for (const name of ['magic', 'rescue'] as const) {
     on('#' + name, () => s.navigate(name))
     on(name === 'magic' ? '#lumi' : '#bubu', () => s.navigate(name))
   }
-  const peek = get('.peek')
-  let hide = () => {}
-  for (const [key, , word] of stops) {
-    const btn = get('#' + key)
-    btn.onclick = () => {
-      const first = !state.progress.discoveries.includes(key)
-      if (first) {
-        state.progress.discoveries.push(key)
-        save()
-      }
-      const c = center(btn)
-      burst(
-        c,
-        key === 'strawberry' ? '#ff547d' : '',
-        14,
-        key === 'dog' || key === 'strawberry' ? 'heart' : 'star',
-      )
-      chime(key === 'sing' ? 'star' : 'pop')
-      void narration(key, key === 'helloThere' ? 'map-zh' : key + '-zh', first || key === 'helloThere')
-      peek.textContent = word
-      const margin = ((peek.offsetWidth / 2 + 15) / play.clientWidth) * 100
-      peek.style.left = Math.max(margin, Math.min(100 - margin, (c.x / play.clientWidth) * 100)) + '%'
-      peek.style.top = (key === 'helloThere' ? 24 : Math.max(14, (c.y / play.clientHeight) * 100 - 9)) + '%'
-      peek.classList.add('show')
-      flash(peek, '#ffde5e', 6)
-      hide()
-      hide = s.after(
-        key === 'helloThere' ? 5300 : first || state.language === 'bilingual' ? 4300 : 2300,
-        () => peek.classList.remove('show'),
-      )
-    }
+  for (const name of places) {
+    const id = guide[name][0]
+    on('#' + id, () => s.navigate(name))
   }
+  on('#journey', () => s.navigate('path', state.progress.lastTrail))
+  on('#shelf', () => s.navigate('library'))
+  let hide = () => {}
+  on('#helloThere', () => {
+    const peek = get('.peek')
+    flash(get('#helloThere'))
+    void say('helloThere', 'map-pick', ...(state.language === 'english' ? [] : ['map-pick-zh']))
+    peek.textContent = 'Hello!'
+    peek.classList.add('show')
+    hide()
+    hide = s.after(2100, () => peek.classList.remove('show'))
+  })
 }

@@ -10,6 +10,16 @@ for (const [name, size, quality, format] of [
   ['snow', 420, 31, 'jpg'],
   ['jeep', 432, 34, 'webp'],
   ['penguins', 432, 34, 'webp'],
+  ['grove', 390, 36, 'jpg'],
+  ['bakery', 390, 36, 'jpg'],
+  ['brook', 390, 36, 'jpg'],
+  ['den', 390, 36, 'jpg'],
+  ['concert', 390, 36, 'jpg'],
+  ['dream', 390, 36, 'jpg'],
+  ['picnic', 406, 39, 'jpg'],
+  ['friends', 354, 40, 'webp'],
+  ['things', 354, 40, 'webp'],
+  ['extra', 354, 40, 'webp'],
 ]) {
   execFileSync('magick', [
     `public/art/${name}.webp`,

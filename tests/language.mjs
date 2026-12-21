@@ -1,6 +1,7 @@
 // Confirm the actual Web Audio playback order. A downloaded or decoded file is not proof it played.
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
+import { inspectSound } from './audible.mjs'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -28,28 +29,7 @@ try {
   page.on('response', (r) => {
     if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
   })
-  await page.addInitScript(() => {
-    const ids = new WeakMap()
-    const decode = AudioContext.prototype.decodeAudioData
-    const bytes = Response.prototype.arrayBuffer
-    const start = AudioBufferSourceNode.prototype.start
-    window.order = []
-    Response.prototype.arrayBuffer = async function () {
-      const data = await bytes.call(this)
-      if (this.url.includes('/audio/')) ids.set(data, this.url.split('/').pop().replace('.mp3', ''))
-      return data
-    }
-    AudioContext.prototype.decodeAudioData = async function (data) {
-      const result = await decode.call(this, data)
-      ids.set(result, ids.get(data))
-      return result
-    }
-    AudioBufferSourceNode.prototype.start = function (...args) {
-      const id = ids.get(this.buffer)
-      if (id) window.order.push({ id, time: performance.now(), length: this.buffer.duration * 1000 })
-      return start.apply(this, args)
-    }
-  })
+  await inspectSound(page)
   const tap = async (s) => {
     if (!process.env.WEBKIT) return page.tap(s)
     // Hit the screen directly to avoid WebKit's long actionability wait on floating artwork.
@@ -65,8 +45,26 @@ try {
       window.order.length = 0
     })
   const expect = async (...ids) => {
-    await page.waitForFunction((n) => window.order.length >= n, ids.length, { polling: 50 })
-    assert.deepEqual(await order(), ids)
+    try {
+      await page.waitForFunction((n) => window.order.length >= n, ids.length, { polling: 50 })
+      assert.deepEqual(await order(), ids)
+    } catch (error) {
+      console.log(
+        'Expected audio',
+        ids,
+        'actual',
+        await order(),
+        'UI',
+        await page.evaluate(() => [
+          document.querySelector('#play').className,
+          !!document.querySelector('dialog'),
+          document.querySelector('#phrase')?.textContent,
+        ]),
+        errors,
+      )
+      if (shots) await page.screenshot({ path: join(shots, 'order-failure.png') })
+      throw error
+    }
   }
   const prefs = () => page.evaluate(() => JSON.parse(localStorage.getItem('bubu.family.v1')))
   const shot = async (name) => {
@@ -105,13 +103,15 @@ try {
   await tap('#home')
   await clear()
   await tap('#water')
-  await expect('water', 'water-zh')
+  await expect('q-one', 'q-one-zh', 'w-one')
+  await tap('#home')
   await clear()
   await tap('#water')
-  await expect('water')
-  await page.waitForTimeout(1550)
-  assert.deepEqual(await order(), ['water'])
-  console.log('Tap and navigation cancel delayed audio. Map explanations fade on repeat.')
+  await expect('q-one')
+  await tap('#home')
+  await page.waitForTimeout(4110)
+  assert.deepEqual(await order(), ['q-one'])
+  console.log('Packed prompts follow the same language setting. Navigation cancels delayed cues.')
   await tap('#parent')
   await tap('[data-mode=bilingual]')
   await clear()
@@ -141,11 +141,11 @@ try {
   await tap('#play-along')
   assert.equal(await page.getAttribute('#play-along', 'aria-pressed'), 'false')
   const names = new Set()
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 7; i++) {
     names.add(await page.innerText('#activity'))
     await tap('#another')
   }
-  assert.equal(names.size, 4)
+  assert.equal(names.size, 7)
   await tap('#another')
   await tap('#play-along')
   await shot('paired')
@@ -153,7 +153,7 @@ try {
   await clear()
   await page.waitForTimeout(3900)
   assert.deepEqual(await order(), [])
-  console.log('Bilingual rescue and magic, help counts, four family activities and stop control OK')
+  console.log('Bilingual rescue and magic, help counts, seven family activities and stop control OK')
   await tap('#parent')
   await tap('[data-mode=english]')
   await tap('#sample')
@@ -167,10 +167,11 @@ try {
   await tap('#close')
   await clear()
   await tap('#strawberry')
-  await expect('strawberry')
+  await expect('q-apple')
   await page.waitForTimeout(1900)
+  await tap('#home')
   await tap('#bubu')
-  await expect('strawberry', 'go', 'go')
+  await expect('q-apple', 'go', 'go')
   assert(!(await order()).some((w) => w.endsWith('-zh')))
   await tap('#home')
   await tap('#parent')

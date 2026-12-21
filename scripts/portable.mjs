@@ -40,10 +40,13 @@ if (!entry || !stylesheet || entry.imports.length || entry.dynamicImports.length
   throw Error('Expected a self-contained script and stylesheet')
 const css = stylesheet.source.toString()
 const sounds = readdirSync('public/audio')
-  .filter((f) => f.endsWith('.mp3'))
+  .filter((f) => f.endsWith('.mp3') || f.endsWith('.data'))
   .map((f) => {
-    const audio = b64(readFileSync('public/audio/' + f), 'audio/mpeg')
-    return `<script type="text/plain" id="audio-${basename(f, '.mp3')}">${audio}</script>`
+    const audio = b64(
+      readFileSync('public/audio/' + f),
+      f.endsWith('.mp3') ? 'audio/mpeg' : 'application/octet-stream',
+    )
+    return `<script type="text/plain" id="audio-${f}">${audio}</script>`
   })
   .join('\n')
 const icon = b64(readFileSync('public/art/icon192.png'), 'image/png')

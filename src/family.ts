@@ -1,4 +1,7 @@
+import { label } from './activity'
 import { icon } from './art'
+import { guide, places, chapters, reviewToys, trips } from './catalog'
+import { nextChapter } from './store'
 import { instruction } from './cues'
 import { get } from './scene'
 import { languages, save, state } from './store'
@@ -25,7 +28,49 @@ export function playAlongPanel() {
     <button class="listen-to" id="play-along"></button>
   </section>`
 }
+export function journal() {
+  const { books, chapters: cleared, album, reviews, recent, trails, lastTrail } = state.progress
+  const focus = recent || 'grove'
+  const words = reviewToys.filter((id) => album[id]?.earned).length
+  const revisit = reviewToys
+    .filter((id) => {
+      const item = album[id]
+      return item && item.independent < item.assisted + item.misses
+    })
+    .slice(0, 5)
+    .map(label)
+  const totals = places.reduce((sum, p) => sum + cleared[p].filter(Boolean).length, 0)
+  const complete = trails.filter((m) => m.every(Boolean)).length
+  return `<h3>主题路线</h3>
+  <section class="journal trails">
+    <div class="route-journal">${icon('compass')}<span>${complete} / ${trips.length} 个主题走完了</span></div>
+    <p>点地图左上角的指南针，${trails[lastTrail].some(Boolean) && !trails[lastTrail].every(Boolean) ? '继续' : '试试'}「${trips[lastTrail].name}」。每条路线有三站游戏或绘本，最后去野餐桌聊两句。</p>
+    <p>在野餐桌上，孩子可以选自己喜欢的图，听一句示范，再跟着说。这里不会打开麦克风，也不打分。</p>
+    <div class="path-list">${trips.map((t, i) => `<b class="${trails[i].every(Boolean) ? 'ready' : ''}">${t.name}<span>${trails[i].filter(Boolean).length}/4</span></b>`).join('')}</div>
+  </section>
+  <h3>故事和活动</h3>
+  <section class="journal"><div class="summary"><b>${totals}/15 <small>活动</small></b><b>${books.filter(Boolean).length}/3 <small>绘本</small></b><b>${words}/${reviewToys.length} <small>贴纸</small></b></div>
+  ${places.map((place) => `<div class="trail-summary"><b>${guide[place][2]}</b><span>${chapters[place].map((item, i) => `<i class="${cleared[place][i] ? 'done' : ''}">${item[2]}</i>`).join('')}</span></div>`).join('')}
+  <p>下次可以试试「${chapters[focus][nextChapter(focus)][2]}」。${guide[focus][3]}</p>
+  ${revisit.length ? `<p class="revisit">还可以一起听听<strong>${revisit.join(' · ')}</strong>有些词之前用过提示或多试了几次，静音时也会显示提示。</p>` : ''}
+  <p>听音找贴纸玩过 ${reviews} 次。贴纸只记下探索过的内容。复习会优先选出提示后找到或反复尝试过的词。</p></section>`
+}
 const activities = [
+  {
+    title: '布布说，摸摸鼻子',
+    text: '先示范摸鼻子或耳朵。下一次听到 Nose 或 Ear，等孩子自己做，再交换角色。',
+    cues: ['w-nose', 'w-ear', 'w-ear', 'w-nose'],
+  },
+  {
+    title: '小小指挥家',
+    text: '不用盯着屏幕，面对面拍拍手、挥挥手，听到 Freeze 就定住。',
+    cues: ['q-clap', 'q-wave', 'q-freeze', 'q-clap'],
+  },
+  {
+    title: '三个小伙伴',
+    text: '放三个玩具在桌上，听着数字一个一个拿起来，再让孩子指挥你。',
+    cues: ['w-one', 'w-two', 'w-three'],
+  },
   {
     title: '玩具车听口令',
     text: '拿辆玩具车，听到 Go 就推车，听到 Stop 就停。玩一轮后，请孩子当小队长，用声音或手势指挥你。',
@@ -63,7 +108,11 @@ function playAlong(cues: string[]) {
   cue('ready', 'ready-zh', 780)
   cues.forEach((word, i) => {
     const action = word === 'stop' || word === 'go'
-    cue(action ? word : 'find-' + word, word + '-zh', action ? [2950, 1900, 2250, 1700][i] : 3400)
+    cue(
+      action || word.includes('-') ? word : 'find-' + word,
+      word + '-zh',
+      action ? [2950, 1900, 2250, 1700][i] : 3200,
+    )
   })
   cue('your-turn', 'your-turn-zh', 0)
   return say(...sequence)
@@ -72,7 +121,17 @@ function playAlong(cues: string[]) {
 export function bindFamily(dialog: HTMLElement) {
   const sample = get<HTMLButtonElement>('#sample', dialog)
   const play = get<HTMLButtonElement>('#play-along', dialog)
-  let selected = state.progress.last === 'magic' ? 1 : 0
+  const recent = state.progress.recent
+  let selected =
+    recent === 'den'
+      ? 0
+      : recent === 'concert'
+        ? 1
+        : recent === 'brook'
+          ? 2
+          : state.progress.last === 'magic'
+            ? 4
+            : 3
   let active: HTMLButtonElement | undefined
   let ticket = 0
   function refresh() {

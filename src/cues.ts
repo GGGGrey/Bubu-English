@@ -1,10 +1,9 @@
 import { say, preload } from './sound'
 import { state } from './store'
 import { active } from './voice'
-import type { Word } from './store'
 
 // A short English prompt comes first. Let the child act before offering a translation.
-export async function instruction(en: string, zh: string, word: Word, onHelp: () => void, retry = false) {
+export async function instruction(en: string, zh: string, word: string, onHelp: () => void, retry = false) {
   const paired = state.language === 'bilingual'
   if (state.language === 'english' || (active() && !paired)) {
     await say(en)

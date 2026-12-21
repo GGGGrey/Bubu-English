@@ -9,6 +9,12 @@ const paths = {
   play: '<path d="M5 5.1q0-3.3 3.1-1.9l12.2 7q2.1 1.8 0 3.6l-12.2 7Q5 22.2 5 18.9Z"/>',
   stop: '<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3.8"/>',
   mic: '<rect x="8" y="1.4" width="8" height="13.6" rx="4"/><path d="M4 10.4a8 8 0 0 0 16 0M12 18.4v4m-4 0h8" stroke-width="2.25" fill="none"/>',
+  compass:
+    '<circle cx="12" cy="12" r="10.4" fill="#14bdbc" stroke="#008897" stroke-width=".9"/><path d="M15.2 15.2 4.3 19.7 8.8 8.8Z" fill="#fff" stroke="#fff3ba"/><path d="M8.8 8.8 19.7 4.3 15.2 15.2Z" fill="#fc6343" stroke="#fff3ba"/><circle cx="12" cy="12" r="1.7" fill="#fff894" stroke="#ac4d24" stroke-width=".45"/>',
+  talk: '<path d="M2 9c0-4 4-7 10-7s10 3 10 8.7c0 4.5-4 8-10 8h-2.8L4 22l1.2-5.3Q2 14 2 9Z"/><g stroke="none" fill="#fff8dc"><circle cx="7.1" cy="10.5" r="1.46"/><circle cx="12" cy="10.5" r="1.46"/><circle cx="16.9" cy="10.5" r="1.46"/></g>',
+  book: '<path d="M2 4q6-2 10 1.5Q16 2 22 4v15q-5-2-10 1.4Q7 17 2 19Z"/><path d="M12 6v13" fill="none" stroke="#fff3cf" stroke-width="1.5"/>',
+  next: '<path d="M7 4l9 8-9 8" stroke-width="4" fill="none"/>',
+  back: '<path d="M17 4l-9 8 9 8" stroke-width="4" fill="none"/>',
   again:
     '<path d="M20.5 11a8.5 8.5 0 1 0-1.9 6.6" fill="none" stroke-width="3.3"/><path d="m14 11.5 7.8.5.1-7.7Z"/>',
   close: '<path d="m6 6 12 12M18 6 6 18" stroke-width="3.5"/>',

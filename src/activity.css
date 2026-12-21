@@ -1,0 +1,389 @@
+/* Full-bleed painted stages. Keep the interactive layers anchored to their illustration. */
+#play.activity {
+  background: #7dc9e0;
+  --cardinal: #994cbc;
+  --shine: #ffed79;
+}
+#play.grove {
+  --back: var(--img-grove);
+  background: #b8db43;
+}
+#play.concert {
+  --back: var(--img-concert);
+  background: #c27352;
+}
+#play.bakery {
+  --back: var(--img-bakery);
+  background: #eda355;
+}
+#play.brook {
+  --back: var(--img-brook);
+  background: #6cd5e4;
+}
+#play.den {
+  --back: var(--img-den);
+  background: #96ebe0;
+}
+#play.activity .scene-surface {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  width: max(100%, min(134vh, 152vw));
+  height: max(100%, min(72vw, 110vh));
+}
+.illustration,
+.bed,
+#stage {
+  position: absolute;
+  inset: 0;
+}
+#stage {
+  pointer-events: none;
+}
+#stage button,
+.bed button:not(:disabled) {
+  pointer-events: auto;
+  touch-action: none;
+}
+.illustration {
+  background: var(--back) center / 100% 100% no-repeat;
+}
+#play.activity > .bubble {
+  font-size: clamp(20px, min(5.9vmin, 4.4vw), 64px);
+  min-height: 1.8em;
+  padding: 0.22em 0.66em 0.29em;
+  color: #644193;
+  max-width: calc(100vw - 2 * var(--nav) - 3 * var(--side));
+  overflow: visible;
+}
+#play.activity .bubble #phrase {
+  white-space: normal;
+  line-height: 1.04;
+  text-wrap: balance;
+  margin-right: 0.18em;
+}
+.activity .bubble .icon {
+  font-size: 0.36em;
+  right: 0.52em;
+  top: 50%;
+  translate: 0 -50%;
+}
+.steps {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  top: calc(var(--top) + min(11.35vmin, 8.6vw));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  pointer-events: none;
+  font-size: clamp(15px, 3.65vmin, 34px);
+  border-radius: 4em;
+  color: #9b81b9;
+  background: #45297199;
+  box-shadow: inset 0 2px 0.16em #25153255;
+  padding: 0.1em 0.28em;
+  z-index: 2;
+}
+.steps .icon {
+  stroke: #fdf4d4;
+  stroke-width: 1.1;
+  transition:
+    transform 0.32s cubic-bezier(0.12, 0.69, 0.3, 1.7),
+    color 0.22s;
+}
+.steps .lit {
+  color: #ffc221;
+  transform: scale(1.19);
+  filter: drop-shadow(0 1px 2px #ef962d);
+}
+.bookmark {
+  position: absolute;
+  top: calc(var(--top) + var(--nav) + 2.6vmin);
+  right: var(--side);
+  background: linear-gradient(#fffbf0, #fff1cb);
+  color: #914dc6;
+  width: max(44px, calc(var(--nav) * 0.81));
+  aspect-ratio: 1;
+  border-radius: 45%;
+  font-size: calc(var(--nav) * 0.45);
+  border: 2px solid white;
+  box-shadow:
+    0 0.12em 0.23em #481a6470,
+    0 0.08em 0 #bd9254;
+}
+.toy {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: var(--sheet);
+  background-position: var(--x) var(--y);
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.toy-milk {
+  clip-path: inset(0 0 0 0);
+}
+.toy-acorn {
+  clip-path: inset(0 0 3.4% 0);
+}
+.toy-teddy {
+  clip-path: inset(0 0.3% 0 0);
+}
+.pieces,
+.music-row,
+.clearings,
+.flock,
+.review-row {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: min(99vw, 130vh);
+  bottom: 5%;
+  gap: 1.5vmin;
+}
+.piece,
+.snack-item {
+  position: relative;
+  width: min(24vw, 23vh);
+  aspect-ratio: 1;
+  z-index: 1;
+  filter: drop-shadow(0 0.8vmin 0.58vmin #512b4360);
+  transition:
+    transform 0.32s,
+    opacity 0.21s,
+    scale 0.18s;
+  cursor: grab;
+}
+.piece::before,
+.snack-item::before {
+  content: '';
+  position: absolute;
+  inset: auto -9% -3% -9%;
+  height: 43%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 45%, #f6d9ad 0%, #fffaf1 53%, #f9e6bc 58%, white 62%);
+  box-shadow:
+    0 3px #d5a366,
+    0 7px #fbdeb1,
+    0 9px 8px #99503f61;
+  border: 0.34vmin solid #fff3d5;
+}
+.piece .toy,
+.snack-item .toy {
+  position: relative;
+  filter: drop-shadow(0 0.6vmin 0.32vmin #371c493f);
+}
+.piece:disabled,
+.duckling:disabled {
+  opacity: 0;
+  pointer-events: none !important;
+  transform: scale(0.6);
+}
+.carried {
+  opacity: 0.4;
+}
+.in-hand {
+  position: fixed;
+  top: 0;
+  left: 0;
+  aspect-ratio: 1;
+  z-index: 7;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 12px #43203986);
+}
+.activity .clue:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -6%;
+  border-radius: 48%;
+  border: clamp(3px, 0.69vmin, 7px) solid #ffffda;
+  box-shadow:
+    0 0 0.04em 0.08em #fff2a0,
+    0 0 2vmin #ffbd04,
+    inset 0 0 2vmin #ffc600;
+  animation: guide-pulse 1.3s ease-in-out infinite;
+}
+@keyframes guide-pulse {
+  0%,
+  100% {
+    transform: scale(0.93);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+#play.activity.completed #controls {
+  gap: 3.7vmin;
+  height: clamp(64px, 13.8vmin, 121px);
+  bottom: calc(var(--bottom) + 1vmin);
+}
+#play.activity.completed #controls .big {
+  font-size: clamp(19px, 4.8vmin, 50px);
+  width: auto;
+  min-width: 26vmin;
+  padding: 0 0.78em;
+}
+#reward {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0.75vmin;
+  background: radial-gradient(white, #fff0ab);
+  border: var(--rim) solid #ffcb48;
+  box-shadow:
+    0 0.6vmin 0 #c57c1a,
+    0 1vmin 2vmin #3313547a,
+    0 0 0 0.22vmin white;
+}
+#reward > i:last-child {
+  position: absolute;
+  top: -11%;
+  right: -18%;
+  font-size: 5vmin;
+  color: #ffc61a;
+  filter: drop-shadow(0 1px 1px #b37111);
+}
+#reward .icon {
+  stroke: #fff4cb;
+  stroke-width: 1.4;
+}
+#play.activity.completed .steps {
+  background: #4c2769a6;
+}
+@media (max-aspect-ratio: 1/1) {
+  #play.activity > .bubble {
+    font-size: clamp(19px, 4.8vw, 43px);
+    min-height: 2.1em;
+  }
+  .steps {
+    top: calc(var(--top) + max(12vw, 54px));
+  }
+  .pieces,
+  .music-row,
+  .flock,
+  .review-row {
+    bottom: 10%;
+    gap: 2vw;
+  }
+  .piece,
+  .snack-item {
+    width: 24vw;
+  }
+  .bookmark {
+    right: var(--side);
+  }
+  #play.activity.completed #controls {
+    gap: 3.3vw;
+  }
+  #play.activity.completed #controls .big {
+    font-size: clamp(17px, 5.25vw, 31px);
+    padding: 0 0.54em;
+  }
+  #play.activity .scene-surface {
+    width: 135%;
+    height: 100%;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  #play.activity .scene-surface {
+    width: 155%;
+    height: 77%;
+    top: 6%;
+  }
+  .activity .illustration:before,
+  .activity .illustration:after {
+    position: absolute;
+    content: '';
+    width: 100%;
+    height: 50%;
+    left: 0;
+    background: inherit;
+    transform: scaleY(-1);
+  }
+  .activity .illustration:before {
+    bottom: 99.9%;
+    background-size: 100% 200%;
+    background-position: top center;
+  }
+  .activity .illustration:after {
+    top: 99.9%;
+    background-size: 100% 200%;
+    background-position: bottom center;
+  }
+  .activity .illustration {
+    isolation: isolate;
+  }
+  #play.activity.den .scene-surface {
+    width: 172%;
+    top: 0;
+    height: 85%;
+  }
+  #play.activity.concert .scene-surface {
+    width: 139%;
+    height: 77%;
+    top: 0;
+  }
+  .concert .illustration:after {
+    height: 40%;
+    background-size: 100% 250%;
+  }
+  #play.activity.grove .scene-surface {
+    left: 59%;
+    top: 8%;
+  }
+  #play.activity.bakery .scene-surface {
+    left: 56%;
+    top: 8%;
+  }
+  #play.activity.brook .scene-surface {
+    left: 64%;
+    top: 3%;
+    height: 84%;
+  }
+  .steps {
+    top: calc(var(--top) + max(14vw, 61px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity *,
+  .activity ::after,
+  .story *,
+  .library *,
+  .activity ::before {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-aspect-ratio: 7/10) {
+  /* Only extend the very edge of the stage. Keep faces away from the mirrored area. */
+  .brook .illustration:before {
+    height: 8%;
+    background-size: 100% 1240%;
+  }
+  .den .illustration:after {
+    height: 21%;
+    background-size: 100% 570%;
+    filter: blur(0.36vmin);
+  }
+  .den .bed:after {
+    content: '';
+    position: absolute;
+    inset: 92% -2% -20%;
+    background: linear-gradient(transparent, #32979e91);
+    pointer-events: none;
+  }
+}

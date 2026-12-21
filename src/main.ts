@@ -1,7 +1,17 @@
 import './posters.css'
 import { showIllustrations } from './illustrations'
 import './style.css'
+import { prepareOffline, showOffline } from './offline'
 import { mapScene } from './map'
+import { bakery } from './bakery'
+import { grove } from './grove'
+import { brook } from './brook'
+import { den } from './den'
+import { concert } from './concert'
+import { library, story, review } from './library'
+import { path, picnic } from './trail'
+import { guide, isLegacy, isPlace, type Route } from './catalog'
+import { nextChapter } from './store'
 import { magicScene } from './magic'
 import { rescueScene } from './rescue'
 import { Session, play, get, on } from './scene'
@@ -11,7 +21,7 @@ import type { Scene, Level } from './store'
 import { icon } from './art'
 import * as sound from './sound'
 import * as voice from './voice'
-import { bindFamily, languagePanel, playAlongPanel } from './family'
+import { bindFamily, languagePanel, playAlongPanel, journal } from './family'
 
 const nav = document.querySelector<HTMLElement>('#nav')!
 const overlay = document.querySelector<HTMLElement>('#overlay')!
@@ -37,11 +47,17 @@ function toggleSound() {
   sound.updateVolume()
   soundButton()
   save()
-  if (!state.sound && current.name === 'magic' && !current.finished) current.prompt()
+  if (
+    !state.sound &&
+    (current.name === 'magic' || isPlace(current.name) || current.name === 'review') &&
+    !current.finished
+  )
+    current.prompt()
   if (state.sound) {
     sound.chime()
     if (overlay.firstChild) return
-    if (current.name === 'map') void sound.say('helloThere', 'map-zh')
+    if (current.name === 'map')
+      void sound.say('helloThere', 'map-pick', ...(state.language === 'english' ? [] : ['map-pick-zh']))
     else current.prompt()
   }
 }
@@ -106,7 +122,7 @@ function consent(level: Level) {
 }
 function toggleMic() {
   const game = current
-  if (game.finished || game.name === 'map') return
+  if (game.finished || !isLegacy(game.name)) return
   if (import.meta.env.MODE === 'portable') {
     if (!state.sound) toggleSound()
     else game.prompt()
@@ -140,15 +156,26 @@ function parent() {
   <h3>放下屏幕一起玩</h3>
   ${playAlongPanel()}
   <p class="guide">一次玩几分钟，孩子想停就停。留意下次会不会主动选故事，换一件玩具还能不能听懂口令。</p>
+  ${
+    import.meta.env.MODE === 'portable'
+      ? ''
+      : `<h3>离线使用</h3>
+    <section id="offline">
+      <div class="pref-head"><strong role="status"></strong><button class="change" hidden></button></div>
+      <progress hidden aria-label="保存进度"></progress><p class="guide"></p>
+    </section>`
+  }
+  ${journal()}
   <h3>一起玩过</h3>
   <div class="played"><span>${icon('paw')}救援 ${wins.rescue} 次</span><span>${icon('flake')}魔法 ${wins.magic} 次</span></div>
-  <p class="guide">点布布或救援基地学 Go 和 Stop。点露米或城堡玩颜色，通关后还可以随意点宝石给城堡换色。还可以点小兔子、草莓屋、小狗屋、剧场和溪流听英语。已发现 ${discoveries.filter((d) => d !== 'helloThere').length} / 5 个彩蛋。</p>
+  <p class="guide">点布布或露米玩救援和魔法，这两关可以用语音控制。其余五个地点可以点选、拖动或跟着做动作。已探索 ${discoveries.filter((d) => d !== 'helloThere').length} / 5 个新地点。地图左上角的指南针可以选一条主题路线，右上角的星星书可以读绘本、选关和复习。</p>
   <table><thead><tr><th>单词</th><th>示范</th><th>点选</th><th>有提示</th><th>语音</th></tr></thead>
   <tbody>${words.map((w) => `<tr><th>${w}</th>${(['heard', 'tapped', 'helped', 'voice'] as const).map((k) => `<td>${counts[w][k] || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
   <p class="guide">点选记录提示前的触摸，有提示记录中文或画面提示后的触摸。次数只能反映互动，无法判断孩子是否掌握。幼儿发音可能漏识或误识。再玩时会优先练习需要帮助的颜色。</p>
   <p class="guide">${canSave ? '进度仅保存在本机的当前浏览器。' : '当前浏览器无法保存进度。'}${import.meta.env.MODE === 'portable' ? '单文件版支持触摸与跟读。点紫色喇叭可以重听，语音控制请用完整版。' : '麦克风默认关闭，首次启用须家长确认。语音在设备上识别，游戏不会上传或保存录音。'}</p>
   <button class="plain" id="delete">清空学习记录</button>`,
   )
+  if (import.meta.env.MODE !== 'portable') showOffline()
   const stopSample = bindFamily(get('dialog', overlay))
   for (const [key] of settings) {
     const b = get(`[data-key="${key}"]`, overlay)
@@ -168,7 +195,7 @@ function parent() {
   get('#delete', overlay).onclick = () => {
     panel(
       '清空本机记录？',
-      `<p>两段故事的次数、星星和彩蛋记录都会清空。这个操作无法撤销。</p><div class="answers"><button class="action" id="keep">保留记录</button><button class="plain" id="clear">确认清空</button></div>`,
+      `<p>本机的游戏次数、活动进度、主题路线、绘本、贴纸和复习记录都会清空。语音设置会保留。这个操作无法撤销。</p><div class="answers"><button class="action" id="keep">保留记录</button><button class="plain" id="clear">确认清空</button></div>`,
       true,
     )
     get('#keep', overlay).onclick = parent
@@ -179,19 +206,27 @@ function parent() {
     }
   }
 }
-function go(name: Scene) {
+const adventures = { grove, bakery, brook, den, concert, library, story, review, path, picnic }
+function go(name: Scene, chapter?: number, route?: Route) {
   if (current) {
     current.leave()
     sound.chime()
   }
-  current = new Session(name, go)
+  current = new Session(name, go, chapter ?? (isPlace(name) ? nextChapter(name) : 0), route)
+  if (isPlace(name)) {
+    const id = guide[name][0]
+    if (!state.progress.discoveries.includes(id)) {
+      state.progress.discoveries.push(id)
+      save()
+    }
+  }
   closePanel()
   note.classList.remove('show')
   climate(name)
   sound.setScene(name)
   play.className = name
   if (import.meta.env.MODE !== 'portable') showIllustrations(name)
-  delete play.dataset.paint
+  for (const key of Object.keys(play.dataset)) delete play.dataset[key]
   const map = name === 'map'
   nav.innerHTML = `${map ? '' : `<button class="round" id="home" aria-label="回家">${icon('home')}</button>`}<button class="round" id="sound"></button>${map ? `<button class="round" id="parent" aria-label="家长设置">${icon('settings')}</button>` : ''}`
   get('#sound', nav).onclick = toggleSound
@@ -205,9 +240,11 @@ function go(name: Scene) {
     mapScene(current)
   } else {
     get('#home', nav).onclick = () => go('map')
-    if (name === 'magic') magicScene(current)
-    else rescueScene(current)
-    on('#mic', toggleMic)
+    if (isLegacy(name)) {
+      if (name === 'magic') magicScene(current)
+      else rescueScene(current)
+      on('#mic', toggleMic)
+    } else adventures[name](current)
   }
 }
 document.addEventListener('pointerdown', sound.unlock, true)
@@ -229,6 +266,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 function background() {
+  current.background()
   voice.stopMic()
   sound.suspend()
   micAllowed = false
@@ -238,9 +276,4 @@ document.addEventListener('visibilitychange', () => {
 })
 window.addEventListener('pagehide', background)
 go('map')
-if (import.meta.env.PROD && import.meta.env.MODE !== 'portable' && 'serviceWorker' in navigator) {
-  window.addEventListener(
-    'load',
-    () => void navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {}),
-  )
-}
+if (import.meta.env.PROD && import.meta.env.MODE !== 'portable') prepareOffline()

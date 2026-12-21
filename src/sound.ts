@@ -1,4 +1,5 @@
 import { state } from './store'
+import tracks from './tracks.json'
 import type { Scene } from './store'
 
 let ctx: AudioContext | undefined
@@ -37,20 +38,56 @@ export function suspend() {
   silence()
   if (ctx) void ctx.suspend().catch(() => {})
 }
+// One request per story pack. Keep the packed bytes intact, since decodeAudioData detaches its input.
+const offsets: Record<string, (string | number)[]> = tracks
+const packs = new Map<string, Promise<ArrayBuffer>>()
+async function bytes(file: string) {
+  const url =
+    import.meta.env.MODE === 'portable'
+      ? document.getElementById('audio-' + file)!.textContent!
+      : './audio/' + file
+  // A stalled fetch must be retryable from the same speech bubble.
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), 12000)
+  try {
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok || response.redirected || response.headers.get('content-type')?.includes('text/html'))
+      throw Error('Audio unavailable')
+    return await response.arrayBuffer()
+  } finally {
+    clearTimeout(timer)
+  }
+}
+async function recording(clip: string) {
+  const part = offsets[clip]
+  if (!part) return bytes(clip + '.mp3')
+  const file = part[0] + '.data'
+  if (!packs.has(file)) packs.set(file, bytes(file))
+  try {
+    const data = await packs.get(file)!
+    return data.slice(Number(part[1]), Number(part[2]))
+  } catch (error) {
+    packs.delete(file)
+    throw error
+  }
+}
 function load(clip: string) {
   if (!cache.has(clip)) {
-    const url =
-      import.meta.env.MODE === 'portable'
-        ? document.getElementById('audio-' + clip)!.textContent!
-        : './audio/' + clip + '.mp3'
-    const request = fetch(url)
-      .then((r) => r.arrayBuffer())
+    const request = recording(clip)
       .then((b) => ctx!.decodeAudioData(b))
       .catch(() => {
+        const group = offsets[clip]?.[0]
+        if (group) packs.delete(group + '.data')
         cache.delete(clip)
         return null
       })
+    // PCM can be dozens of times larger than a packed MP3. The source bytes stay cached.
+    if (cache.size >= 40) cache.delete(cache.keys().next().value!)
     cache.set(clip, request)
+  } else {
+    const existing = cache.get(clip)!
+    cache.delete(clip)
+    cache.set(clip, existing)
   }
   return cache.get(clip)!
 }
@@ -150,7 +187,15 @@ const tune = [
   -1,
 ]
 function playNote() {
-  if (!ctx || ctx.state !== 'running' || !state.sound || !state.music || document.hidden) return
+  if (
+    !ctx ||
+    ctx.state !== 'running' ||
+    !state.sound ||
+    !state.music ||
+    document.hidden ||
+    scene === 'concert'
+  )
+    return
   const i = note++ % tune.length,
     n = tune[i]
   const base = scene === 'magic' ? 293.665 : scene === 'rescue' ? 246.94 : 261.626
@@ -186,4 +231,29 @@ export function chime(kind: 'tap' | 'magic' | 'go' | 'stop' | 'win' | 'pop' | 's
   melody.forEach((f, i) => {
     if (f) tone(f, 0.74, 0.055, i * (kind === 'star' ? 0.28 : 0.095))
   })
+}
+
+// Short acoustic cues, kept on the same muted bus as narration.
+export function instrument(name: string, note = 0) {
+  const key = [392, 494, 587, 784, 659][note % 5]
+  if (name === 'drum') {
+    tone(155, 0.26, 0.18, 0, 'sine', 48)
+    tone(260, 0.055, 0.05, 0, 'triangle', 60)
+  } else if (name === 'bell') {
+    tone(988, 0.76, 0.062)
+    tone(1479, 0.63, 0.022)
+    tone(2050, 0.3, 0.012)
+  } else if (name === 'piano') {
+    tone(key, 0.52, 0.085, 0, 'triangle')
+    tone(key * 2, 0.27, 0.026)
+    tone(key * 1.5, 0.6, 0.018)
+  } else if (name === 'water') {
+    tone(420, 0.15, 0.047, 0, 'sine', 885)
+    tone(340, 0.11, 0.036, 0.075, 'sine', 1060)
+  } else if (name === 'pour') {
+    for (let i = 0; i < 5; i++) tone(270 + i * 60, 0.11, 0.04, 0.065 * i, 'sine', 560 + i * 44)
+  } else if (name === 'hop') {
+    tone(240, 0.18, 0.065, 0, 'sine', 765)
+    tone(640, 0.12, 0.032, 0.18, 'sine', 235)
+  }
 }

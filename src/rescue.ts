@@ -205,7 +205,8 @@ export function rescueScene(s: Session) {
       }
       if (distance >= 1) {
         wait += dt
-        if (wait > 3.5) brake(true)
+        // Leave room for a slow spoken response and the device's local recognition delay.
+        if (wait > (active() ? 5.75 : 3.5)) brake(true)
       }
     }
     current += (distance - current) * Math.min(dt * (busy ? 6 : 9), 1)

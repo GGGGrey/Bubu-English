@@ -7,4 +7,14 @@
   --img-snow: url('./previews/snow.jpg?inline');
   --img-jeep: url('./previews/jeep.webp?inline');
   --img-penguins: url('./previews/penguins.webp?inline');
+  --img-grove: url('./previews/grove.jpg?inline');
+  --img-bakery: url('./previews/bakery.jpg?inline');
+  --img-brook: url('./previews/brook.jpg?inline');
+  --img-den: url('./previews/den.jpg?inline');
+  --img-concert: url('./previews/concert.jpg?inline');
+  --img-dream: url('./previews/dream.jpg?inline');
+  --img-picnic: url('./previews/picnic.jpg?inline');
+  --img-friends: url('./previews/friends.webp?inline');
+  --img-things: url('./previews/things.webp?inline');
+  --img-extra: url('./previews/extra.webp?inline');
 }

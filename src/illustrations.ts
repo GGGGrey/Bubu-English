@@ -5,6 +5,20 @@ import type { Scene } from './store'
 const ready = new Set<string>()
 const loading = new Map<string, AbortController>()
 let scene: Scene | undefined
+const layers = {
+  grove: ['grove', 'friends', 'extra'],
+  bakery: ['bakery', 'friends', 'extra'],
+  den: ['den', 'things'],
+  brook: ['brook', 'friends', 'extra'],
+  concert: ['concert', 'things', 'friends'],
+  rescue: ['snow', 'jeep', 'penguins'],
+  library: ['things', 'friends', 'extra'],
+  story: ['friends', 'things', 'extra'],
+  review: ['friends', 'things', 'extra'],
+  path: ['friends', 'things', 'extra'],
+  picnic: ['picnic', 'friends', 'things', 'extra'],
+}
+let art: string[] = []
 
 async function upgrade(name: string, job: AbortController, retry = false) {
   const { signal } = job
@@ -49,7 +63,7 @@ function refresh() {
       ? [matchMedia('(max-aspect-ratio: 999/1000)').matches ? 'tall' : 'map']
       : scene === 'magic'
         ? [matchMedia('(max-aspect-ratio: 1/1)').matches ? 'castle-tall' : 'castle']
-        : ['snow', 'jeep', 'penguins']
+        : [...(scene ? layers[scene] : []), ...art]
   for (const [name, job] of loading) {
     if (needed.includes(name)) continue
     job.abort()
@@ -63,7 +77,9 @@ function refresh() {
   }
 }
 
-export function showIllustrations(next: Scene) {
+export function showIllustrations(next: Scene, extra: string[] = []) {
+  if (import.meta.env.MODE === 'portable') return
+  art = extra
   if (!scene) {
     window.addEventListener('online', refresh)
     window.addEventListener('resize', refresh)

@@ -1,4 +1,5 @@
 // Run against the built static site, including project-page prefixes such as /Bubu-English/.
+import { readdirSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { gameResource } from './resources.mjs'
 import assert from 'node:assert/strict'
@@ -23,6 +24,11 @@ try {
   await page.goto(target.href, { waitUntil: 'networkidle' })
   await page.waitForSelector('#bubu')
   await page.waitForFunction(() => navigator.serviceWorker?.controller)
+  // Activation makes the illustrated document available immediately. The worker
+  // fills its speech cache in the background and reports progress in the family panel.
+  await page.tap('#parent')
+  await page.waitForSelector('#offline[data-ready="yes"],#offline[data-ready="hd"]', { timeout: 90000 })
+  await page.tap('#close')
   const check = await page.evaluate(async () => {
     const installed = await navigator.serviceWorker.ready
     const manifestURL = document.querySelector('link[rel="manifest"]').href
@@ -52,6 +58,9 @@ try {
   assert(!activity.some(([, url]) => url.endsWith('.wasm') || url.includes('/voice/')))
   assert(check.pages.includes(target.href + 'index.html'))
   assert(check.pages.includes(target.href + 'audio/blue-zh.mp3'))
+  const tracks = JSON.parse(readFileSync(new URL('../src/tracks.json', import.meta.url)))
+  for (const group of new Set(Object.values(tracks).map((v) => v[0])))
+    assert(check.pages.includes(target.href + 'audio/' + group + '.data'))
   assert(!check.pages.includes(target.href + 'lite.html'))
   assert(!check.pages.some((url) => url.endsWith('.webp') && !url.endsWith('/map.webp')))
   const shell = await page.evaluate(async () => {
@@ -66,7 +75,10 @@ try {
   })
   assert.equal(shell.scripts, 0)
   assert(shell.css.every((url) => url.startsWith('data:')))
-  assert.equal(shell.css.filter((url) => url.startsWith('data:image/')).length, 7)
+  assert.equal(
+    shell.css.filter((url) => url.startsWith('data:image/')).length,
+    readdirSync(new URL('../public/art', import.meta.url)).filter((path) => path.endsWith('.webp')).length,
+  )
   assert(shell.css.includes('data:font/woff2'))
   console.log(
     'App paths, manifest, icons, CSS and',
@@ -92,6 +104,27 @@ try {
   await page.tap('#bubu')
   await page.tap('#go')
   await page.waitForSelector('#play.driving')
+  await page.goto(target.href + 'play.html', { waitUntil: 'domcontentloaded' })
+  await page.tap('#shelf')
+  await page.tap('[data-book="0"]')
+  await page.waitForSelector('#spread')
+  const [pack, from, to] = tracks['duck-1']
+  const seconds = await page.evaluate(
+    async ([pack, from, to]) => {
+      const audio = new AudioContext()
+      const raw = await (await fetch('./audio/' + pack + '.data')).arrayBuffer()
+      const clip = await audio.decodeAudioData(raw.slice(from, to))
+      await audio.close()
+      return clip.duration
+    },
+    [pack, from, to],
+  )
+  assert(seconds > 0.65)
+  await page.tap('#home')
+  await page.tap('#strawberry')
+  await page.waitForSelector('.toy-apple')
+  await page.tap('.piece:has(.toy-apple)')
+  await page.waitForSelector('.toppings .toy-apple')
   assert(activity.every(([method, url]) => method === 'GET' && gameResource(url, target)))
   assert.deepEqual(errors, [])
   console.log('Offline launch with query string, audio decode, magic and rescue OK')

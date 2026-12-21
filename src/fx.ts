@@ -108,7 +108,8 @@ function frame(time: number) {
     g.fillStyle = '#fff'
     for (const [i, [u, v, z, p]] of dust.entries()) {
       const x = (u + Math.sin(t * 0.39 + p * 14) * 0.016) * W
-      if (view === 'map' || (view === 'magic' && i < 20)) {
+      if (view !== 'magic' && view !== 'rescue' && view !== 'map' && i > 14) continue
+      if ((view !== 'magic' && view !== 'rescue') || (view === 'magic' && i < 20)) {
         const s = Math.sin(t * (1 + z) + p * 44)
         if (s < 0.38) continue
         const y = v * H + Math.sin(t * 0.83 + z * 9) * k * 14

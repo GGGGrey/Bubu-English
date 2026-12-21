@@ -1,5 +1,7 @@
+import { places, isPlace, reviewToys, trips } from './catalog'
+import type { Place, Toy } from './catalog'
 export type Level = 'magic' | 'rescue'
-export type Scene = 'map' | Level
+export type Scene = 'map' | Level | Place | 'library' | 'story' | 'review' | 'path' | 'picnic'
 export type Color = 'red' | 'blue' | 'yellow'
 export type Word = 'go' | 'stop' | Color
 export const words: Word[] = ['go', 'stop', 'blue', 'red', 'yellow']
@@ -12,6 +14,15 @@ function fresh() {
   return {
     wins: { magic: 0, rescue: 0 },
     last: '' as Level | '',
+    chapters: Object.fromEntries(places.map((p) => [p, [0, 0, 0]])) as Record<Place, number[]>,
+    recent: '' as Place | '',
+    books: [0, 0, 0],
+    trails: trips.map(() => [0, 0, 0, 0]),
+    lastTrail: 0,
+    reviews: 0,
+    album: {} as Partial<
+      Record<Toy, { independent: number; assisted: number; misses: number; earned: boolean }>
+    >,
     counts: Object.fromEntries(words.map((w) => [w, blank()])) as Record<Word, Count>,
     discoveries: [] as string[],
   }
@@ -41,6 +52,25 @@ function load() {
       for (const field of Object.keys(blank()) as (keyof Count)[]) {
         progress.counts[word][field] = nonNegative(p.counts?.[word]?.[field])
       }
+    }
+    const next = base.progress
+    if (isPlace(p.recent)) next.recent = p.recent
+    for (const place of places)
+      next.chapters[place] = [0, 1, 2].map((i) => nonNegative(p.chapters?.[place]?.[i]))
+    next.books = [0, 1, 2].map((i) => nonNegative(p.books?.[i]))
+    next.reviews = nonNegative(p.reviews)
+    next.trails = trips.map((_, i) => [0, 1, 2, 3].map((j) => nonNegative(p.trails?.[i]?.[j])))
+    next.lastTrail = nonNegative(p.lastTrail) % trips.length
+    for (const toy of reviewToys) {
+      const record = p.album?.[toy]
+      if (record && typeof record === 'object')
+        next.album[toy] = {
+          earned:
+            record.earned === true || nonNegative(record.independent) + nonNegative(record.assisted) > 0,
+          independent: nonNegative(record.independent),
+          assisted: nonNegative(record.assisted),
+          misses: nonNegative(record.misses),
+        }
     }
     if (Array.isArray(p.discoveries)) {
       progress.discoveries = ['rabbit', 'strawberry', 'dog', 'sing', 'water', 'helloThere'].filter((key) =>
@@ -86,4 +116,35 @@ export function chooseColors(): Color[] {
     .slice(i)
     .concat(colors.slice(0, i))
     .sort((a, b) => score(a) - score(b))
+}
+export function nextChapter(place: Place) {
+  const seen = state.progress.chapters[place]
+  const unseen = seen.findIndex((n) => n === 0)
+  return unseen < 0 ? seen.reduce((x, y) => x + y, 0) % 3 : unseen
+}
+export function remember(toy: Toy, type: 'independent' | 'assisted' | 'misses') {
+  if (toy === 'bush') return
+  const entry = (state.progress.album[toy] ??= { independent: 0, assisted: 0, misses: 0, earned: false })
+  if (type !== 'misses') entry.earned = true
+  entry[type]++
+  save()
+}
+export function reviewDeck() {
+  const { album, reviews } = state.progress
+  const earned = reviewToys.filter((id) => album[id]?.earned)
+  const deck = earned
+    .slice(reviews % (earned.length || 1))
+    .concat(earned.slice(0, reviews % (earned.length || 1)))
+  const score = (key: Toy) => {
+    const card = album[key]!
+    return card.independent - Math.min(3, card.assisted + card.misses)
+  }
+  deck.sort((a, b) => score(a) - score(b))
+  return [...new Set<Toy>([...deck, 'rabbit', 'apple', 'duck', 'drum', 'teddy'])].slice(0, 3)
+}
+export function discover(toy: Toy) {
+  if (toy === 'bush') return
+  const record = (state.progress.album[toy] ??= { independent: 0, assisted: 0, misses: 0, earned: true })
+  record.earned = true
+  save()
 }

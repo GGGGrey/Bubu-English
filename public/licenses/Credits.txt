@@ -1,7 +1,7 @@
 Bubu English · 布布奇妙世界
 
-本家庭试玩版基于家长提供的布布与露米设计图制作，补绘了互动需要的场景和角色素材。
-项目内动画、交互音效和音乐盒伴奏由程序实现。
+本项目沿用提供的布布与露米原创设计图。新增场景、角色、玩具和食物插画由 AI 辅助绘制。
+故事、点单对话和活动围绕布布与露米创作。动画、互动音效、乐器和音乐盒伴奏由程序实现。
 
 Fonts
   Fredoka Variable, The Fredoka Project Authors. SIL Open Font License 1.1.
@@ -25,7 +25,8 @@ Local keyword spotting
   Nano ID by Andrey Sitnik, MIT. See NanoID.txt.
 
 Speech audio
-  Pre-rendered synthetic dialogue and test phrases were generated offline with
+  The MP3s and packed MP3 clips in audio/*.data are pre-rendered synthetic speech.
+  Bilingual dialogue, instructions, story narration and test phrases were generated offline with
   Kokoro-82M and Kokoro-82M-v1.1-zh using sherpa-onnx. No TTS weights are included.
   https://huggingface.co/hexgrad/Kokoro-82M
   https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh

@@ -2,6 +2,10 @@
 @import './magic.css';
 @import './rescue.css';
 @import './parent.css';
+@import './activity.css';
+@import './worlds.css';
+@import './library.css';
+@import './trail.css';
 
 @font-face {
   font-family: 'Fredoka Variable';
@@ -561,7 +565,9 @@ button > * {
   *:after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    /* A nonzero duration without a property transitions every layout change.
+       WebKit can then freeze the old map dimensions through a rotation. */
+    transition: none !important;
   }
 }
 .eyes {

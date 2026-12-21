@@ -3,7 +3,8 @@ import * as sound from './sound'
 import { narration } from './cues'
 import { burst, center, celebrate } from './fx'
 import { stopMic } from './voice'
-import { state, win } from './store'
+import { save, state, win } from './store'
+import { trips, type Route } from './catalog'
 import type { Scene, Level, Word } from './store'
 
 export const play = document.querySelector<HTMLElement>('#play')!
@@ -31,10 +32,40 @@ export class Session {
   finished = false
   command: (word: Word, voice: boolean) => void = () => {}
   prompt: () => void = () => {}
+  background: () => void = () => {}
   constructor(
     public name: Scene,
-    public navigate: (s: Scene) => void,
+    public navigate: (s: Scene, chapter?: number, route?: Route) => void,
+    public chapter = 0,
+    public route?: Route,
   ) {}
+  private recorded = false
+  startStop(trip: number, step: number) {
+    const route = { trip, step }
+    state.progress.lastTrail = trip
+    save()
+    if (step === 3) {
+      this.navigate('picnic', trip, route)
+      return
+    }
+    const [scene, n] = trips[trip].stops[step]
+    this.navigate(scene, n, route)
+  }
+  recordStop() {
+    if (!this.route || this.recorded) return
+    this.recorded = true
+    const { trip, step } = this.route
+    const marks = state.progress.trails[trip]
+    marks[step]++
+    if (marks.every(Boolean)) state.progress.lastTrail = (trip + 1) % trips.length
+    save()
+  }
+  continueRoute() {
+    if (!this.route) return
+    const { trip, step } = this.route
+    if (step < 3) this.startStop(trip, step + 1)
+    else this.navigate('path', trip)
+  }
   after(delay: number, fn: () => void) {
     const id = window.setTimeout(() => {
       this.timers.delete(id)
@@ -83,6 +114,7 @@ export class Session {
     document.querySelector<HTMLDialogElement>('#overlay dialog')?.close()
     this.clear()
     win(level)
+    this.recordStop()
     const magic = level === 'magic'
     const next = magic ? 'rescue' : 'magic'
     this.phrase(magic ? 'Beautiful!' : 'We did it!')
@@ -101,8 +133,14 @@ export class Session {
     controls.innerHTML = `<button class="big replay" id="replay" aria-label="再玩一次">${icon('again')}<span>Again!</span></button>
       <button class="round home-end" id="home-end" aria-label="回到地图">${icon('home')}</button>
       <button class="big next ${next}" id="next" aria-label="${magic ? '玩小狗救援' : '玩冰雪魔法'}">${icon(magic ? 'paw' : 'flake')}<span>${magic ? 'Rescue' : 'Magic'}</span></button>`
-    on('#replay', () => this.navigate(level))
-    on('#next', () => this.navigate(next))
+    on('#replay', () => this.navigate(level, this.chapter, this.route))
+    if (this.route) {
+      const button = get('#next')
+      button.className = 'big next magic'
+      button.innerHTML = `Next${icon('next')}`
+      button.setAttribute('aria-label', '继续主题路线')
+      on('#next', () => this.continueRoute())
+    } else on('#next', () => this.navigate(next))
     on('#home-end', () => this.navigate('map'))
     get('#bubble').onclick = this.prompt
     play.querySelectorAll<HTMLButtonElement>('.friend, #jeep').forEach((b) => (b.disabled = true))

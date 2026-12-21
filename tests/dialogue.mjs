@@ -1,0 +1,175 @@
+import { chromium, webkit } from 'playwright'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { inspectSound } from './audible.mjs'
+const base = new URL(process.env.BASE_URL || 'http://localhost:3000/')
+const lines = JSON.parse(readFileSync(new URL('../src/lines.json', import.meta.url)))
+const offsets = JSON.parse(readFileSync(new URL('../src/tracks.json', import.meta.url)))
+const groups = {}
+for (const [key, [en, zh, group]] of Object.entries(lines)) {
+  assert(en && zh)
+  for (const id of [key, key + '-zh']) {
+    const [name, start, end] = offsets[id]
+    assert.equal(name, group)
+    const list = (groups[group] ??= [])
+    assert.equal(start, list.length ? list.at(-1)[2] : 0)
+    assert(end - start > 1200)
+    list.push([id, start, end])
+  }
+}
+assert.equal(Object.keys(lines).length * 2, Object.keys(offsets).length)
+const browser = process.env.WEBKIT
+  ? await webkit.launch({ executablePath: process.env.WEBKIT_PATH })
+  : await chromium.launch({
+      executablePath: process.env.CHROME || '/usr/bin/chromium',
+      args: ['--no-sandbox'],
+    })
+const page = await browser.newPage({
+  viewport: { width: 1024, height: 768 },
+  isMobile: true,
+  hasTouch: true,
+  serviceWorkers: 'block',
+  reducedMotion: 'reduce',
+})
+const errors = []
+page.setDefaultTimeout(17000)
+page.on('pageerror', (e) => errors.push(e.message))
+const reset = () => page.evaluate(() => (window.order.length = 0))
+const order = async (...expected) => {
+  await page.waitForFunction((n) => window.order.length >= n, expected.length)
+  const heard = await page.evaluate(() => window.order)
+  assert.deepEqual(
+    heard.map((it) => it.id),
+    expected,
+  )
+  return heard
+}
+const tap = async (s) => {
+  const el = page.locator(s).first()
+  await el.waitFor({ state: 'visible' })
+  const { x, y, width, height } = await el.boundingBox()
+  await page.touchscreen.tap(x + width * 0.5, y + height * 0.5)
+  await page.waitForTimeout(process.env.WEBKIT ? 170 : 90)
+}
+try {
+  await inspectSound(page)
+  await page.goto(new URL('play.html', base).href, { waitUntil: 'domcontentloaded' })
+  const results = await page.evaluate(async (groups) => {
+    const decoder = new OfflineAudioContext(1, 1024, 24000)
+    let count = 0,
+      total = 0
+    const bad = []
+    for (const [name, parts] of Object.entries(groups)) {
+      const r = await fetch('./audio/' + name + '.data')
+      const data = await r.arrayBuffer()
+      if (data.byteLength !== parts.at(-1)[2]) bad.push(name + ' pack length')
+      for (const [key, start, end] of parts) {
+        const clip = await decoder.decodeAudioData(data.slice(start, end))
+        const channel = clip.getChannelData(0)
+        let power = 0
+        for (const sample of channel) power += sample * sample
+        if (clip.duration < 0.22 || !Number.isFinite(power) || power / channel.length < 0.00002)
+          bad.push(key)
+        total += clip.duration
+        count++
+      }
+    }
+    return { count, bad, total }
+  }, groups)
+  assert.deepEqual(results.bad, [])
+  assert.equal(results.count, Object.keys(offsets).length)
+  console.log(
+    results.count,
+    'individual EN/ZH clips decoded with audible signal in',
+    Object.keys(groups).length,
+    'packs,',
+    Math.round(results.total),
+    'seconds',
+  )
+  await tap('#journey')
+  await tap('[data-trip="3"]')
+  await reset()
+  await tap('[data-step="3"]')
+  await order('talk-3-0', 'talk-3-0-zh')
+  await reset()
+  await tap('[data-answer="0"]')
+  const demo = await order('talk-3-0-0', 'talk-3-0-0-zh', 'try-it', 'try-it-zh', 'talk-3-0-0-reply')
+  const gap = demo[4].time - demo[3].time - demo[3].length
+  assert(gap > 2800 && gap < 4600)
+  console.log('Question, model response, spoken invitation and reply with a', Math.round(gap), 'ms turn')
+  await tap('#talk-next')
+  await tap('[data-answer="1"]')
+  await tap('#home')
+  await reset()
+  await page.waitForTimeout(3520)
+  assert.deepEqual(await page.evaluate(() => window.order), [])
+  await tap('#shelf')
+  await tap('[data-book="0"]')
+  await reset()
+  await tap('#auto')
+  await order('duck-1', 'duck-1-zh', 'duck-2', 'duck-2-zh', 'duck-3')
+  await page.waitForSelector('.story-choice')
+  await page.waitForTimeout(3200)
+  assert.equal(await page.getAttribute('#play', 'data-page'), '2')
+  await reset()
+  await tap('[data-toy=choice0]')
+  await order('duck-4a', 'duck-4a-zh', 'duck-5', 'duck-5-zh')
+  await tap('#home')
+  await tap('#shelf')
+  await reset()
+  await tap('[data-book="0"]')
+  await order('duck-1')
+  await page.waitForTimeout(2550)
+  assert.deepEqual(await page.evaluate(() => window.order.map((c) => c.id)), ['duck-1'])
+  console.log('Autoplay waits for a choice, honors the branch and reduces translation on a repeat reading')
+  await tap('#home')
+  await page.evaluate(() => {
+    const key = 'bubu.family.v1',
+      data = JSON.parse(localStorage.getItem(key))
+    data.progress.chapters.grove = [1, 0, 0]
+    data.progress.album = {
+      rabbit: { earned: true, independent: 6 },
+      apple: { earned: true, independent: 7 },
+      bell: { earned: true, independent: 4 },
+      teddy: { earned: true, assisted: 2, misses: 1 },
+    }
+    localStorage.setItem(key, JSON.stringify(data))
+  })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await tap('#shelf')
+  await tap('[data-tab="1"]')
+  await reset()
+  await tap('[data-lesson=grove-0]')
+  await page.waitForFunction(() => window.order.length >= 1)
+  const id = await page.evaluate(() => window.order[0].id)
+  assert.match(id, /^again-q-(cat|rabbit|duck)$/)
+  assert.equal(await page.innerText('#phrase'), lines[id][0])
+  await tap('#chapters')
+  await tap('[data-tab="2"]')
+  await reset()
+  await tap('#review')
+  await order('w-teddy')
+  await tap('#chapters')
+  await tap('[data-lesson=concert-2]')
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+  await page.waitForSelector('#dance-toggle .i-play')
+  await page.waitForTimeout(5350)
+  assert.equal(await page.getAttribute('#beat', 'data-move'), 'clap')
+  await tap('#dance-toggle')
+  await page.waitForSelector('#beat[data-move=hop]')
+  await tap('#home')
+  await tap('#shelf')
+  await tap('[data-book="1"]')
+  await tap('#auto')
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+  assert.equal(await page.getAttribute('#auto', 'aria-pressed'), 'false')
+  await page.waitForTimeout(4000)
+  assert.equal(await page.getAttribute('#play', 'data-page'), '0')
+  console.log('Alternate prompts on replay, focused review and background pauses OK')
+  assert.deepEqual(errors, [])
+} catch (error) {
+  console.log('Last audio', await page.evaluate(() => window.order?.slice(-7)), errors)
+  throw error
+} finally {
+  await browser.close()
+}
