@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { gameResource } from './resources.mjs'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -87,7 +88,7 @@ try {
   for (const w of words)
     assert.ok(data.counts[w].voice >= words.filter((a) => a === w).length, w + ' not triggered')
   assert.equal(data.wins[game], 1)
-  assert(requests.every(([m, url]) => m === 'GET' && url.startsWith(new URL('./', base).href)))
+  assert(requests.every(([m, url]) => m === 'GET' && gameResource(url, base)))
 } finally {
   await browser.close()
 }

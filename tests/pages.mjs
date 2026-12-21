@@ -1,5 +1,6 @@
 // Run against the built static site, including project-page prefixes such as /Bubu-English/.
 import { chromium } from 'playwright'
+import { gameResource } from './resources.mjs'
 import assert from 'node:assert/strict'
 
 const target = new URL(process.env.BASE_URL || 'http://localhost:3000/')
@@ -51,12 +52,22 @@ try {
   assert(!activity.some(([, url]) => url.endsWith('.wasm') || url.includes('/voice/')))
   assert(check.pages.includes(target.href + 'index.html'))
   assert(check.pages.includes(target.href + 'audio/blue-zh.mp3'))
-  const styles = check.pages.find((u) => u.includes('/assets/') && u.endsWith('.css'))
-  // Read styles with the same page, service worker and network configuration as the child sees.
-  const css = await page.evaluate(async (url) => (await fetch(url)).text(), styles)
-  for (const [, file] of css.matchAll(/url\((?:["']?)([^"'()]+)(?:["']?)\)/g)) {
-    assert(check.pages.includes(new URL(file, styles).href), 'Style asset not in offline cache: ' + file)
-  }
+  assert(!check.pages.includes(target.href + 'lite.html'))
+  assert(!check.pages.some((url) => url.endsWith('.webp') && !url.endsWith('/map.webp')))
+  const shell = await page.evaluate(async () => {
+    const css = document.querySelector('style').textContent
+    return {
+      css: Array.from(
+        css.matchAll(/url\((?:["']?)([^"'()]+)(?:["']?)\)/g),
+        ([, path]) => path.split(';')[0],
+      ),
+      scripts: document.querySelectorAll('script[src], link[rel="stylesheet"]').length,
+    }
+  })
+  assert.equal(shell.scripts, 0)
+  assert(shell.css.every((url) => url.startsWith('data:')))
+  assert.equal(shell.css.filter((url) => url.startsWith('data:image/')).length, 7)
+  assert(shell.css.includes('data:font/woff2'))
   console.log(
     'App paths, manifest, icons, CSS and',
     check.pages.length,
@@ -81,7 +92,7 @@ try {
   await page.tap('#bubu')
   await page.tap('#go')
   await page.waitForSelector('#play.driving')
-  assert(activity.every(([method, url]) => method === 'GET' && url.startsWith(target.href)))
+  assert(activity.every(([method, url]) => method === 'GET' && gameResource(url, target)))
   assert.deepEqual(errors, [])
   console.log('Offline launch with query string, audio decode, magic and rescue OK')
 } finally {

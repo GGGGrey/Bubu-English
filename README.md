@@ -1,6 +1,6 @@
 # Bubu English · 布布奇妙世界
 
-**[▶ 开始游戏](https://ggggrey.github.io/Bubu-English/)**　·　[选择语音](#选择语音)　·　[亲子玩法](#放下屏幕一起玩)
+**[▶ 开始游戏](https://ggggrey.github.io/Bubu-English/)**　·　[单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)　·　[选择语音](#选择语音)　·　[亲子玩法](#放下屏幕一起玩)
 
 这本互动绘本适合刚接触英语的孩子和大人一起玩。用 **Go** 和 **Stop** 接小企鹅回家，用 **Blue、Red、Yellow** 给城堡变色。推荐 iPad 横屏，手机竖屏也可以玩。
 
@@ -9,6 +9,12 @@
 用 Safari 打开 [https://ggggrey.github.io/Bubu-English/](https://ggggrey.github.io/Bubu-English/)。点「分享」→「添加到主屏幕」，以后轻点图标就能玩。从主屏幕第一次打开时请保持联网。点一下布布或露米，就能开始听故事。主屏幕版和浏览器版的本机存储可能相互独立。
 
 <a href="https://ggggrey.github.io/Bubu-English/"><img src="docs/bubu-home.jpg" width="560" alt="打开布布奇妙世界，和布布去救援，和露米变魔法"></a>
+
+## 网络慢或只看到蓝底时
+
+首页自带地图、城堡、雪山、布布和企鹅的小图。进入场景后才会下载对应的高清图，解码成功后自动替换。如果一直显示蓝底，可能打开了旧版。联网时关闭旧页面，再用 Safari 打开一次。无需删除学习记录。
+
+也可直接打开[单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)。它把配音、插画和触摸玩法打包在一起，只需加载一个网页。首次打开需要网络，画面清晰度较低，紫色喇叭用于重听，没有语音识别。两个入口都由 GitHub Pages 提供，如果整个站点无法连接，可以用下载过的离线文件。
 
 ## 第一次怎么玩
 
@@ -77,6 +83,7 @@ npm start
 ```
 
 - `npm run dev` 启动 Vite 开发服务。生产构建会生成离线缓存清单。
+- `npm run previews` 用 ImageMagick 7 更新 `src/previews/` 中的小图。它们随源码提供，日常构建无需安装图片工具。生产构建包含标准版和 `lite.html`，`src/illustrations.ts` 在图片解码成功后换上高清图。
 - `npm run portable` 生成可独立打开的触摸版 HTML。
 - `src/main.ts` 处理导航、家长设置和授权。`map.ts`、`rescue.ts`、`magic.ts` 分别控制地图和两关。`scene.ts` 管理计时器、转场清理与通关。`store.ts` 使用简单规则安排颜色复习顺序。
 - `src/sound.ts`、`src/voice.ts` 和 `public/voice/input.js` 处理配音、音效及本地识别。`src/fx.ts`、`src/art.ts`、`src/expressions.ts` 与 CSS 实现分层 2D 动画、宝石、眨眼、车轮和粒子。
@@ -96,6 +103,7 @@ npm start
 npm test
 npm run test:language
 npm run test:pages
+npm run test:images
 npm run test:privacy
 npm run test:voice
 npm run portable
@@ -105,6 +113,7 @@ npm run test:portable
 - `npm test` 覆盖触摸、拖动、选错后的提示、两段救援、自动停车、通关、复玩、进度清除与横竖屏切换。在 Chromium 中还会断网重载。
 - `npm run test:language` 记录浏览器实际开始播放的音频，验证语言顺序、延时、打断、偏好迁移、小屏布局和亲子口令。
 - `npm run test:pages` 检查所设站点路径、离线清单、图标、音频、样式、离线重开和模型延迟加载。检查已发布站点时可运行 `BASE_URL=https://ggggrey.github.io/Bubu-English/ npm run test:pages`。
+- `npm run test:images` 模拟竖屏地图卡住、图片损坏、只收到 HTML 和网络恢复，检查高清图切换、离线插画、触摸和单文件音频。
 - `npm run test:privacy` 检查家长确认、拒绝授权、手动关闭、换关、页面隐藏和 30 秒自动停用。使用浏览器模拟设备。
 - `npm run test:voice` 把合成语音样本送入模拟麦克风，运行完整识别模型并验证游戏状态。`SAMPLE_DIR=public/audio` 可以切换至游戏配音样本。没有使用真实儿童录音。
 - `npm run test:portable` 在断网浏览器中仅提供离线 HTML 文档，验证无外部请求、音频播放与两关通关。

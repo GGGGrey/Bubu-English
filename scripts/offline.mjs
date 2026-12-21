@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
-// Build a per-release asset list. The recognizer is only fetched after a parent opts in.
+// The HTML has every illustration. Fetch full-size layers on demand, and speech only after consent.
 const files = readdirSync('dist', { recursive: true })
   .map((f) => f.replaceAll('\\', '/'))
   .filter((f) => /\.(mp3|webp|png|css|js|woff2|webmanifest|html|data|wasm|json)$/.test(f) && f !== 'sw.js')
@@ -10,7 +10,12 @@ const worker = readFileSync(new URL('./service-worker.js', import.meta.url), 'ut
 const version = createHash('sha256').update(worker)
 for (const f of files) version.update(f).update(readFileSync('dist/' + f))
 const lazy = (f) =>
-  f.startsWith('voice/') || f.endsWith('.wasm') || f.includes('worker-entry') || f.includes('/dist-')
+  f.endsWith('.webp') ||
+  f === 'lite.html' ||
+  f.startsWith('voice/') ||
+  f.endsWith('.wasm') ||
+  f.includes('worker-entry') ||
+  f.includes('/dist-')
 const release = {
   version: version.digest('hex').slice(0, 16),
   core: files.filter((f) => !lazy(f)),

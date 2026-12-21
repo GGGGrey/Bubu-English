@@ -1,5 +1,6 @@
 // Exercise the microphone lifecycle with Chromium's artificial input only.
 import { chromium } from 'playwright'
+import { gameResource } from './resources.mjs'
 import assert from 'node:assert/strict'
 const base = process.env.BASE_URL || 'http://localhost:3000'
 const browser = await chromium.launch({
@@ -86,7 +87,7 @@ try {
   await page.waitForSelector('#mic.listening')
   await page.waitForFunction(() => window.tracks.at(-1).readyState === 'ended', null, { timeout: 33500 })
   assert(!(await page.isVisible('#mic.listening')))
-  assert(requests.every((r) => r.method === 'GET' && r.url.startsWith(new URL('./', base).href)))
+  assert(requests.every((r) => r.method === 'GET' && gameResource(r.url, base)))
   assert.deepEqual(errors, [])
   console.log('Automatic 30-second cutoff and local processing OK')
 } finally {

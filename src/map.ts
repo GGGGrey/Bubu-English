@@ -68,12 +68,4 @@ export function mapScene(s: Session) {
       )
     }
   }
-  // Preheat only the visuals. No speech model or microphone is needed to play.
-  if (import.meta.env.MODE !== 'portable')
-    s.after(600, () => {
-      for (const name of ['castle', 'jeep', 'snow', 'penguins']) {
-        const img = new Image()
-        img.src = './art/' + name + '.webp'
-      }
-    })
 }

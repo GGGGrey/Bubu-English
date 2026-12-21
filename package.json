@@ -1,11 +1,11 @@
 {
   "name": "bubu-english",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/portable.mjs --lite && node scripts/offline.mjs",
     "start": "node server.mjs",
     "portable": "node scripts/portable.mjs",
     "test:privacy": "node tests/privacy.mjs",
@@ -13,6 +13,8 @@
     "test:portable": "node tests/play.mjs --portable",
     "test": "node tests/play.mjs",
     "test:language": "node tests/language.mjs",
+    "test:images": "node tests/images.mjs",
+    "previews": "node scripts/previews.mjs",
     "test:pages": "node tests/pages.mjs",
     "deploy": "npm run build && node scripts/deploy.mjs"
   },

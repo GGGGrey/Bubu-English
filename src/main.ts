@@ -1,4 +1,5 @@
-import '@fontsource-variable/fredoka/wght.css'
+import './posters.css'
+import { showIllustrations } from './illustrations'
 import './style.css'
 import { mapScene } from './map'
 import { magicScene } from './magic'
@@ -145,7 +146,7 @@ function parent() {
   <table><thead><tr><th>单词</th><th>示范</th><th>点选</th><th>有提示</th><th>语音</th></tr></thead>
   <tbody>${words.map((w) => `<tr><th>${w}</th>${(['heard', 'tapped', 'helped', 'voice'] as const).map((k) => `<td>${counts[w][k] || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
   <p class="guide">点选记录提示前的触摸，有提示记录中文或画面提示后的触摸。次数只能反映互动，无法判断孩子是否掌握。幼儿发音可能漏识或误识。再玩时会优先练习需要帮助的颜色。</p>
-  <p class="guide">${canSave ? '进度仅保存在本机的当前浏览器。' : '当前浏览器无法保存进度。'}${import.meta.env.MODE === 'portable' ? '离线单文件版支持触摸与跟读。点紫色喇叭可以重听，语音控制请用完整版。' : '麦克风默认关闭，首次启用须家长确认。语音在设备上识别，游戏不会上传或保存录音。'}</p>
+  <p class="guide">${canSave ? '进度仅保存在本机的当前浏览器。' : '当前浏览器无法保存进度。'}${import.meta.env.MODE === 'portable' ? '单文件版支持触摸与跟读。点紫色喇叭可以重听，语音控制请用完整版。' : '麦克风默认关闭，首次启用须家长确认。语音在设备上识别，游戏不会上传或保存录音。'}</p>
   <button class="plain" id="delete">清空学习记录</button>`,
   )
   const stopSample = bindFamily(get('dialog', overlay))
@@ -189,6 +190,7 @@ function go(name: Scene) {
   climate(name)
   sound.setScene(name)
   play.className = name
+  if (import.meta.env.MODE !== 'portable') showIllustrations(name)
   delete play.dataset.paint
   const map = name === 'map'
   nav.innerHTML = `${map ? '' : `<button class="round" id="home" aria-label="回家">${icon('home')}</button>`}<button class="round" id="sound"></button>${map ? `<button class="round" id="parent" aria-label="家长设置">${icon('settings')}</button>` : ''}`

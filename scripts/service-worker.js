@@ -9,9 +9,24 @@ const index = resolve('index.html')
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(key)
-      .then((cache) => cache.addAll(core.map((url) => new Request(url, { cache: 'reload' })))),
+    (async () => {
+      const cache = await caches.open(key)
+      // A missing icon or audio clip must not make the illustrated game unavailable offline.
+      await cache.add(new Request(index, { cache: 'no-cache' }))
+      const queue = core.filter((url) => url !== index)
+      async function warm() {
+        while (queue.length) {
+          const url = queue.shift()
+          try {
+            await cache.add(url)
+          } catch {
+            // The fetch handler can fill in a missed clip when it is played.
+          }
+        }
+      }
+      await Promise.all([warm(), warm(), warm()])
+      await self.skipWaiting()
+    })(),
   )
 })
 self.addEventListener('activate', (event) => {
@@ -36,13 +51,13 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(key)
-      const hit = await cache.match(path)
+      const hit = request.cache !== 'reload' && (await cache.match(path))
       if (hit) return hit
       const response = await fetch(request)
       if (
         response.ok &&
         !response.redirected &&
-        (path === index || !response.headers.get('content-type')?.startsWith('text/html'))
+        (path.endsWith('.html') || !response.headers.get('content-type')?.startsWith('text/html'))
       ) {
         try {
           await cache.put(path, response.clone())

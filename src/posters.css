@@ -1,0 +1,10 @@
+/* The first frame of every story travels with the game, including transparent sprites. */
+:root {
+  --img-map: url('./previews/map.jpg?inline');
+  --img-tall: url('./previews/tall.jpg?inline');
+  --img-castle: url('./previews/castle.jpg?inline');
+  --img-castle-tall: url('./previews/castle-tall.jpg?inline');
+  --img-snow: url('./previews/snow.jpg?inline');
+  --img-jeep: url('./previews/jeep.webp?inline');
+  --img-penguins: url('./previews/penguins.webp?inline');
+}

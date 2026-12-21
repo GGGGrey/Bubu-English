@@ -7,7 +7,7 @@
   top: 0;
   width: 100%;
   height: clamp(100%, 75vw, 133%);
-  background: url(/art/castle.webp) center/100% 100% no-repeat;
+  background: var(--img-castle) center/100% 100% no-repeat;
 }
 .roofs {
   position: absolute;
@@ -231,7 +231,7 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .castle-art {
-    background-image: url(/art/castle-tall.webp);
+    background-image: var(--img-castle-tall);
     top: 50%;
     translate: 0 -50%;
     height: clamp(100%, 177.68vw, 121%);

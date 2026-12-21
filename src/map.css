@@ -1,5 +1,5 @@
 #play.map {
-  background: #87dcff url(/art/map.webp) center/cover no-repeat;
+  background: #87dcff var(--img-map) center/cover no-repeat;
 }
 .world {
   position: absolute;
@@ -8,7 +8,7 @@
   translate: -50% 0;
   width: max(100%, min(132vw, 177.69vh));
   height: max(100%, min(56.28vw, 112vh));
-  background: url(/art/map.webp) center / 100% 100% no-repeat;
+  background: var(--img-map) center / 100% 100% no-repeat;
 }
 .gate {
   z-index: 1;
@@ -176,10 +176,10 @@
 }
 @media (max-aspect-ratio: 999/1000) {
   #play.map {
-    background-image: url(/art/tall.webp);
+    background-image: var(--img-tall);
   }
   .world {
-    background-image: url(/art/tall.webp);
+    background-image: var(--img-tall);
     height: max(100%, min(177.68vw, 115vh));
     width: 100%;
     top: 50%;

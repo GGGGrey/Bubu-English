@@ -6,7 +6,7 @@
   inset: 0 auto 0 0;
   width: 112%;
   height: 100%;
-  background: url(/art/snow.webp) center / cover no-repeat;
+  background: var(--img-snow) center / cover no-repeat;
   will-change: transform;
 }
 .road {
@@ -58,7 +58,7 @@
   }
 }
 .jeep-art {
-  background: url(/art/jeep.webp) center/100% 100% no-repeat;
+  background: var(--img-jeep) center/100% 100% no-repeat;
 }
 .shadow {
   display: block;
@@ -100,7 +100,7 @@
   inset: 0;
   clip-path: circle(49%);
   will-change: rotate;
-  background-image: url(/art/jeep.webp);
+  background-image: var(--img-jeep);
   background-size: 543.6% 393.84%;
   background-position: 19.69% 94.22%;
 }
@@ -124,7 +124,7 @@
   position: absolute;
   aspect-ratio: 1;
   display: block;
-  background: url(/art/penguins.webp) no-repeat;
+  background: var(--img-penguins) no-repeat;
   z-index: 1;
 }
 .penguin.single {

@@ -2,7 +2,9 @@
 import { build } from 'vite'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
-const output = 'Bubu-English-offline.html'
+const lite = process.argv.includes('--lite')
+const output = lite ? 'dist/lite.html' : 'Bubu-English-offline.html'
+const b64 = (bytes, type) => 'data:' + type + ';base64,' + Buffer.from(bytes).toString('base64')
 const result = await build({
   mode: 'portable',
   build: { write: false, copyPublicDir: false },
@@ -10,6 +12,19 @@ const result = await build({
     {
       name: 'touch-only',
       load(id) {
+        if (!lite && id.endsWith('/src/posters.css')) {
+          const art = readdirSync('public/art')
+            .filter((file) => file.endsWith('.webp'))
+            .map(
+              (file) =>
+                '--img-' +
+                basename(file, '.webp') +
+                ':url(' +
+                b64(readFileSync('public/art/' + file), 'image/webp') +
+                ')',
+            )
+          return ':root{' + art.join(';') + '}'
+        }
         if (id.endsWith('/src/voice.ts'))
           return `
         export const stopMic=()=>{}, listen=()=>{}
@@ -23,22 +38,7 @@ const entry = files.find((f) => f.type === 'chunk' && f.isEntry)
 const stylesheet = files.find((f) => f.fileName.endsWith('.css'))
 if (!entry || !stylesheet || entry.imports.length || entry.dynamicImports.length)
   throw Error('Expected a self-contained script and stylesheet')
-const b64 = (bytes, type) => 'data:' + type + ';base64,' + Buffer.from(bytes).toString('base64')
-const art = new Map()
-const bodyStyles = stylesheet.source
-  .toString()
-  .replace(/url\((['"]?)\/(art|assets)\/([-\w.]+)\1\)/g, (_, q, folder, file) => {
-    if (folder === 'art') {
-      const token = '--img-' + file.replace('.webp', '')
-      if (!art.has(token))
-        art.set(token, 'url(' + b64(readFileSync('public/art/' + file), 'image/webp') + ')')
-      return 'var(' + token + ')'
-    }
-    const font = files.find((f) => f.fileName === 'assets/' + file)
-    if (!font) throw Error('Missing font ' + file)
-    return 'url(' + b64(font.source, 'font/woff2') + ')'
-  })
-const css = ':root{' + Array.from(art, ([k, v]) => k + ':' + v).join(';') + '}' + bodyStyles
+const css = stylesheet.source.toString()
 const sounds = readdirSync('public/audio')
   .filter((f) => f.endsWith('.mp3'))
   .map((f) => {
