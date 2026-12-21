@@ -88,6 +88,8 @@ export async function say(...clips: (string | number)[]) {
   for (const item of queue) {
     if (typeof item === 'number') {
       if (!spoken) continue
+      // Do not briefly invite a reply in the middle of a bilingual line.
+      playing = item <= 400
       await new Promise<void>((done) => {
         const timer = window.setTimeout(done, item)
         interruptDelay = () => {
@@ -97,6 +99,7 @@ export async function say(...clips: (string | number)[]) {
       })
       if (ticket !== seq) return false
       interruptDelay = undefined
+      playing = false
       continue
     }
     const buf = await item

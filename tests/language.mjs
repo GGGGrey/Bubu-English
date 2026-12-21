@@ -50,14 +50,22 @@ try {
       return start.apply(this, args)
     }
   })
-  const tap = (s) => page.tap(s)
+  const tap = async (s) => {
+    if (!process.env.WEBKIT) return page.tap(s)
+    // Hit the screen directly to avoid WebKit's long actionability wait on floating artwork.
+    const target = page.locator(s)
+    await target.waitFor({ state: 'visible' })
+    const { x, y, width, height } = await target.boundingBox()
+    await page.touchscreen.tap(x + width / 2, y + height / 2)
+    await page.waitForTimeout(140)
+  }
   const order = () => page.evaluate(() => window.order.map((it) => it.id))
   const clear = () =>
     page.evaluate(() => {
       window.order.length = 0
     })
   const expect = async (...ids) => {
-    await page.waitForFunction((n) => window.order.length >= n, ids.length)
+    await page.waitForFunction((n) => window.order.length >= n, ids.length, { polling: 50 })
     assert.deepEqual(await order(), ids)
   }
   const prefs = () => page.evaluate(() => JSON.parse(localStorage.getItem('bubu.family.v1')))
@@ -77,8 +85,19 @@ try {
   await clear()
   await tap('#lumi')
   await expect('find-blue')
-  await page.waitForTimeout(1250)
-  await tap('#blue')
+  await page.waitForTimeout(1000)
+  if (process.env.WEBKIT) {
+    // On WebKit, switching from touchscreen to mouse can defer the first pointer event by several seconds.
+    await tap('#blue')
+  } else {
+    const gem = await page.locator('#blue').boundingBox()
+    await page.mouse.move(gem.x + gem.width * 0.5, gem.y + gem.height * 0.5)
+    await page.mouse.down()
+    await page.mouse.move(460, 315, { steps: 3 })
+    await page.waitForTimeout(3200)
+    assert.deepEqual(await order(), ['find-blue'])
+    await page.mouse.up()
+  }
   await expect('find-blue', 'blue', 'find-red')
   await page.waitForTimeout(1100)
   assert(!(await order()).some((c) => c.endsWith('-zh')))
@@ -171,6 +190,9 @@ try {
       return (
         scroll.scrollWidth <= scroll.clientWidth + 1 &&
         last.right <= box.right &&
+        box.left >= -1 &&
+        box.top >= -1 &&
+        box.right <= innerWidth + 1 &&
         box.bottom <= innerHeight + 1
       )
     })

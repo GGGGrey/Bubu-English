@@ -36,6 +36,7 @@ function toggleSound() {
   sound.updateVolume()
   soundButton()
   save()
+  if (!state.sound && current.name === 'magic' && !current.finished) current.prompt()
   if (state.sound) {
     sound.chime()
     if (overlay.firstChild) return

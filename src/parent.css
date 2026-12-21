@@ -2,8 +2,9 @@ dialog {
   border: 4px solid #fff;
   border-radius: 32px;
   padding: 0;
-  max-height: 87dvh;
-  max-width: 92vw;
+  /* The fixed dialog's containing block follows rotations, including in mobile WebKit. */
+  max-height: 87%;
+  max-width: 92%;
   width: 510px;
   color: #36536a;
   background: #fffaf0;

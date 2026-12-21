@@ -4,7 +4,7 @@ import { chooseColors, count, state } from './store'
 import type { Color } from './store'
 import { bounce, flash, get, on, play } from './scene'
 import type { Session } from './scene'
-import { chime, say, preload, speaking } from './sound'
+import { chime, say, preload, silence, speaking } from './sound'
 import { instruction, narration } from './cues'
 import { burst, center } from './fx'
 import { active } from './voice'
@@ -43,6 +43,7 @@ export function magicScene(s: Session) {
     </div>
     <div id="gems">${gems.map((c) => `<button class="gem" id="${c}" data-color="${c}" aria-label="${name(c)}" style="--hue:${colorHex[c]}">${crystal(c)}</button>`).join('')}</div>
     ${s.hud('@mic')}`
+  let held: Color | undefined
   let step = 0,
     busy = false,
     helped = false
@@ -71,7 +72,7 @@ export function magicScene(s: Session) {
     if (state.language === 'english' && !active() && !speaking()) void say(c)
   }
   function ask(retry = false) {
-    if (busy || s.finished) return
+    if (busy || held || s.finished) return
     clean()
     const c = target()
     question()
@@ -159,7 +160,7 @@ export function magicScene(s: Session) {
     })
   }
   s.command = (word, voice) => {
-    if (!seq.includes(word as Color) || busy) return
+    if (!seq.includes(word as Color) || busy || held) return
     const c = word as Color
     const el = btn(c)
     flash(get('.gem-float', el), colorHex[c], 12)
@@ -210,11 +211,17 @@ export function magicScene(s: Session) {
     const reset = () => {
       image.removeAttribute('style')
       el.classList.remove('drag')
+      if (held === c) held = undefined
       drag = null
     }
     el.addEventListener('pointerdown', (e) => {
-      if (busy || !e.isPrimary) return
+      if (busy || held || !e.isPrimary || e.button !== 0) return
       el.setPointerCapture(e.pointerId)
+      held = c
+      // A slow drag is already a response. Stop the hint before it can give the answer away.
+      if (s.finished) dismissInvitation()
+      else clean()
+      silence()
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId }
     })
     el.onpointermove = (e) => {
@@ -222,7 +229,11 @@ export function magicScene(s: Session) {
       el.classList.add('drag')
       image.style.translate = `${e.clientX - drag.x}px ${e.clientY - drag.y}px`
     }
-    el.onpointercancel = reset
+    el.onpointercancel = el.onlostpointercapture = () => {
+      if (!drag) return
+      reset()
+      if (s.alive && !s.finished) ask()
+    }
     el.onpointerup = (e) => {
       if (!drag || e.pointerId !== drag.id) return
       reset()
