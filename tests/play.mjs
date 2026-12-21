@@ -183,6 +183,7 @@ try {
   await tap('#delete')
   await tap('#clear')
   await pause(250)
+  assert.equal(new URL(page.url()).hash, '#map', 'Clearing progress must preserve a direct map link')
   assert.equal((await stats()).progress.wins.rescue, 0)
   assert.equal((await stats()).progress.discoveries.length, 0)
   await tap('#lumi')

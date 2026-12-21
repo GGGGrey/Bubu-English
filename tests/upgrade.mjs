@@ -6,8 +6,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { inspectSound } from './audible.mjs'
 // Use the real published release as a fixture, without storing an extra copy in the repo.
-if (!process.env.PREVIOUS_DIST)
-  throw new Error('Set PREVIOUS_DIST to a published 2.0, 2.1.1 or 2.2.x site root')
+if (!process.env.PREVIOUS_DIST) throw new Error('Set PREVIOUS_DIST to a previous published site root')
 const baseline = resolve(process.env.PREVIOUS_DIST)
 const tablet = existsSync(join(baseline, 'ipad.html'))
 const next = resolve(process.env.BUILD_DIR || 'dist')
@@ -95,11 +94,12 @@ try {
   page.setDefaultTimeout(50000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
-  const expected = JSON.parse(
+  const release = JSON.parse(
     readFileSync(next + '/sw.js', 'utf8')
       .split('\n')[0]
       .split(' = ')[1],
-  ).version
+  )
+  const expected = release.version
   const openFamily = async () => {
     if (await page.locator('#start').count()) await page.locator('#parent').click({ delay: 1150 })
     else await page.tap('#parent')
@@ -230,6 +230,21 @@ try {
       'new pack should still be cached',
     )
     console.log('Missing legacy pack skipped without affecting its replacement.')
+  }
+  if (existsSync(join(baseline, 'sing.html'))) {
+    const label = page.locator('.release-id')
+    if ((await label.textContent()) !== 'v' + release.edition) {
+      // A family already inside the old document should be offered a
+      // deliberate reload, without interrupting a song or losing the route.
+      await page.waitForSelector('#install-update:visible')
+      await Promise.all([page.waitForEvent('domcontentloaded'), page.tap('#install-update')])
+      await page.waitForSelector('.recital #start')
+      await openFamily()
+      assert.equal(await label.textContent(), 'v' + release.edition)
+      assert.equal(await page.locator('#install-update').isVisible(), false)
+      assert.equal(await page.locator('[name=language]:checked').inputValue(), 'bilingual')
+      console.log('Reload prompt applied the new edition in-place at the song URL')
+    }
   }
   await old.close()
   await context.setOffline(true)

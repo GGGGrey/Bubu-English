@@ -228,7 +228,7 @@ function parent() {
     get('#keep', overlay).onclick = parent
     get('#clear', overlay).onclick = () => {
       resetProgress()
-      choosePlaylist()
+      if (current.name !== 'map') choosePlaylist()
       go(current.name === 'map' ? 'map' : 'welcome')
       notice('学习记录已清空')
     }
