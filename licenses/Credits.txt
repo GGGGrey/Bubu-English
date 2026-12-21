@@ -25,11 +25,21 @@ Local keyword spotting
   Nano ID by Andrey Sitnik, MIT. See NanoID.txt.
 
 Speech audio
-  The MP3s and packed MP3 clips in audio/*.data are pre-rendered synthetic speech.
-  Bilingual dialogue, instructions, story narration and test phrases were generated offline with
-  Kokoro-82M and Kokoro-82M-v1.1-zh using sherpa-onnx. No TTS weights are included.
+  The English and Mandarin lines in audio/*.mp3 and audio/*.data are original,
+  pre-rendered synthetic performances. Qwen3-TTS (1.7B, Apache-2.0) was used
+  offline with its preset voices and original voices created from text directions.
+  No recordings of children, users or external voice actors were used as prompts.
+  No synthesis model, voice embeddings or external speech service are included.
+  https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+  https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+  https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base
+  https://github.com/QwenLM/Qwen3-TTS
+  https://huggingface.co/sakasegawa/Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF
+  https://github.com/nyosegawa/speech.cpp
+
+  The separate automated microphone test fixtures in the source repository use
+  Kokoro-82M via sherpa-onnx. Those test inputs are not used for game playback.
   https://huggingface.co/hexgrad/Kokoro-82M
-  https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
   https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
 
 No account, speech API, external font or cloud audio processing is required by this game.
