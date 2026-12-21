@@ -8,8 +8,9 @@ const pictures = release.optional.filter((name) => name.endsWith('.webp')).map(r
 const resources = new Set([...core, ...release.optional.map(resolve)])
 const index = resolve('index.html')
 const tablet = resolve('ipad.html')
-const newTablet = resolve('kids.html')
-const tabletPaths = new Set([tablet, newTablet].map((url) => new URL(url).pathname))
+const tabletPaths = new Map(
+  [tablet, resolve('kids.html'), resolve('sing.html')].map((url) => [new URL(url).pathname, url]),
+)
 const tabletCore = [tablet, ...core.filter((path) => !path.startsWith(resolve('audio/')))]
 const clips = new Map(
   Object.entries(release.clips).map(([name, [pack, start, end, version]]) => [
@@ -129,6 +130,7 @@ async function inventory(cache) {
     missing: urls.filter((url) => !stored.has(url)),
     status: {
       type: 'bubu-progress',
+      edition: release.edition,
       mode,
       core: count(required),
       total: required.length,
@@ -188,8 +190,7 @@ async function handle(client, request) {
   observers.add(client)
   if (!task) {
     mode = request
-    const source =
-      fromTablet && (new URL(client.url).pathname === new URL(newTablet).pathname ? newTablet : tablet)
+    const source = fromTablet && tabletPaths.get(new URL(client.url).pathname)
     task = prepare(cache, source).finally(async () => {
       mode = ''
       try {
@@ -242,7 +243,11 @@ self.addEventListener('fetch', (event) => {
     return
   }
   const path =
-    url.href === newTablet ? tablet : shortcuts.has(url.href) ? index : canonical.get(url.href) || url.href
+    tabletPaths.get(url.pathname) === url.href
+      ? tablet
+      : shortcuts.has(url.href)
+        ? index
+        : canonical.get(url.href) || url.href
   if (!resources.has(path)) return
   event.respondWith(
     (async () => {

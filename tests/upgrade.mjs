@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { inspectSound } from './audible.mjs'
 // Use the real published release as a fixture, without storing an extra copy in the repo.
 if (!process.env.PREVIOUS_DIST)
-  throw new Error('Set PREVIOUS_DIST to a published 2.0, 2.1.1 or 2.2.0 site root')
+  throw new Error('Set PREVIOUS_DIST to a published 2.0, 2.1.1 or 2.2.x site root')
 const baseline = resolve(process.env.PREVIOUS_DIST)
 const tablet = existsSync(join(baseline, 'ipad.html'))
 const next = resolve(process.env.BUILD_DIR || 'dist')
@@ -32,7 +32,7 @@ const server = createServer((req, res) => {
   if (tablet && dir === next && path.startsWith('audio/')) return res.writeHead(503).end()
   // A worker-only update must keep the hash-verified tablet page available,
   // even if neither link can deliver the large document a second time.
-  if (unchangedTablet && dir === next && (path === 'kids.html' || path === 'ipad.html'))
+  if (unchangedTablet && dir === next && ['kids.html', 'sing.html', 'ipad.html'].includes(path))
     return res.writeHead(503).end()
   const root = path === 'sw.js' && !allowUpdate ? baseline : dir
   const src = join(root, path)
@@ -139,9 +139,10 @@ try {
     if (!(await caches.match('./art/dream.webp'))) throw Error('Old illustration cache missing')
   })
   dir = next
-  await page.goto(host + (tablet ? 'kids.html' : 'voice.html#map'))
+  await page.goto(host + (tablet ? 'sing.html' : 'voice.html#map'))
   await openFamily()
   await page.waitForSelector('#sample-scene')
+  assert.equal(await page.locator('[data-sing]').count(), 3, 'Song entry is never a cached 2.2 page')
   assert.equal(await page.locator('[name=language]:checked').inputValue(), 'bilingual')
   await page.selectOption('#sample-scene', 'picnic')
   await page.tap('#sample')
@@ -233,7 +234,7 @@ try {
   await old.close()
   await context.setOffline(true)
   const routes = tablet
-    ? ['?old-home', 'voice.html', 'ipad.html', 'kids.html']
+    ? ['?old-home', 'voice.html', 'ipad.html', 'kids.html', 'sing.html']
     : ['#map', 'play.html#map', 'voice.html#map']
   for (const route of routes) {
     const res = await page.goto(host + route, { waitUntil: 'domcontentloaded' })

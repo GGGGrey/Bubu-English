@@ -40,6 +40,8 @@ writeFileSync('dist/ipad.html', tablet)
 // Existing iPad shortcuts are cached by 2.1.1. The new path can reach this
 // version immediately and still starts the same game with the same progress.
 copyFileSync('dist/ipad.html', 'dist/kids.html')
+// Identical tablet bytes. The path opens the songbook, even with a 2.2 worker.
+copyFileSync('dist/ipad.html', 'dist/sing.html')
 const files = readdirSync('dist', { recursive: true })
   .map((f) => f.replaceAll('\\', '/'))
   .filter(
@@ -47,6 +49,7 @@ const files = readdirSync('dist', { recursive: true })
       /\.(mp3|webp|png|css|js|woff2|webmanifest|html|data|wasm|json)$/.test(f) &&
       f !== 'sw.js' &&
       f !== 'kids.html' &&
+      f !== 'sing.html' &&
       !(f.startsWith('audio/') && expanded.has(f.slice(6))) &&
       !aliases.includes(f),
   )
@@ -64,6 +67,7 @@ const lazy = (f) =>
   f.includes('/dist-')
 const release = {
   aliases,
+  edition: JSON.parse(readFileSync('package.json', 'utf8')).version,
   // Each versioned MP3 can also be served from a validated offline archive.
   clips: Object.fromEntries(
     Object.entries(ranges).map(([name, slice]) => [name, [...slice, hashes[name + '.mp3'].slice(0, 12)]]),

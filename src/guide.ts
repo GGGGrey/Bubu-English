@@ -1,12 +1,12 @@
 import { icon, showTap } from './art'
-import { rounds } from './catalog'
+import { completeSlot } from './playlist'
 import { save, state } from './store'
 import { get, play, type Session } from './scene'
 import { chime, preload, say } from './sound'
 import { pauseAfter } from './cues'
 import { burst, center } from './fx'
 
-type Turn = 'listen' | 'choose' | 'answer' | 'rest'
+type Turn = 'perform' | 'listen' | 'choose' | 'answer' | 'rest'
 type Question = {
   target: HTMLElement
   en: string
@@ -51,6 +51,7 @@ export class Guide {
   private available(event: Event) {
     const el = (event.target as Element).closest('button')
     if (this.turn === 'rest') return el?.id === 'done'
+    if (this.turn === 'perform') return el?.id === 'song-cue'
     return this.turn === 'choose' && !!el && (el.id === 'bubble' || el.classList.contains('pickable'))
   }
   private touch = (event: PointerEvent) => {
@@ -75,6 +76,9 @@ export class Guide {
     }
   }
 
+  perform() {
+    this.change('perform')
+  }
   private change(turn: Turn) {
     this.turn = turn
     play.dataset.turn = turn
@@ -172,7 +176,7 @@ export class Guide {
     const progress = state.progress
     const first = progress.guidedPlays[this.slot] === 0
     progress.guidedPlays[this.slot]++
-    progress.nextRound = (this.slot + 1) % rounds.length
+    completeSlot(this.slot)
     save()
     this.session.phrase(title)
     play.classList.add('settled')

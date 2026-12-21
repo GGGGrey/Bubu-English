@@ -1,9 +1,13 @@
 import './posters.css'
+import { version } from '../package.json'
 import { showIllustrations } from './illustrations'
 import './style.css'
 import './guided.css'
+import './songs.css'
+import { singAlong } from './songs'
+import { choosePlaylist, syncPlaylist } from './playlist'
 import { Guide } from './guide'
-import { startScreen, holdButton, parentModes, bindMode } from './welcome'
+import { startScreen, holdButton, parentModes, bindMode, songTip } from './welcome'
 import { prepareOffline, showOffline } from './offline'
 import { mapScene } from './map'
 import { welcome } from './cues'
@@ -14,7 +18,7 @@ import { den } from './den'
 import { concert } from './concert'
 import { library, story, review } from './library'
 import { path, picnic } from './trail'
-import { guide, isLegacy, isPlace, rounds, type Route } from './catalog'
+import { guide, isLegacy, isPlace, rounds, songSlots, type Route } from './catalog'
 import { nextChapter } from './store'
 import { magicScene } from './magic'
 import { rescueScene } from './rescue'
@@ -149,7 +153,7 @@ function toggleMic() {
 function parent() {
   const { wins, counts, discoveries } = state.progress
   const settings = [
-    ['sound', '游戏声音', '角色语音与互动音效'],
+    ['sound', '游戏声音', '角色语音、儿歌与互动音效'],
     ['music', '背景音乐', '轻柔的音乐盒旋律'],
   ] as const
   panel(
@@ -164,6 +168,7 @@ function parent() {
     import.meta.env.MODE === 'portable'
       ? ''
       : `<h3>离线使用</h3>
+    <button hidden id="install-update" class="change"></button>
     <section id="offline">
       <div class="pref-head"><strong role="status"></strong><button class="change" hidden></button></div>
       <progress hidden aria-label="保存进度"></progress><p class="guide"></p>
@@ -184,17 +189,26 @@ function parent() {
   <p class="guide">${canSave ? '进度仅保存在本机的当前浏览器。' : '当前浏览器无法保存进度。'}${import.meta.env.MODE === 'portable' ? '单文件版支持触摸与跟读。点紫色喇叭可以重听，语音控制请用完整版。' : '麦克风默认关闭，首次启用须家长确认。语音在设备上识别，游戏不会上传或保存录音。'}</p>
   <button class="plain" id="delete">清空学习记录</button>`,
   )
+  const edition = document.createElement('small')
+  edition.className = 'release-id'
+  edition.textContent = 'v' + version
+  get('h2', overlay).append(edition)
   if (import.meta.env.MODE !== 'portable') showOffline()
   const stopSample = bindFamily(get('dialog', overlay))
-  bindMode(get('dialog', overlay), () => {
-    if (location.hash === '#map') history.replaceState(null, '', location.pathname + location.search)
-    go(current.name === 'map' ? 'welcome' : 'map')
-  })
+  bindMode(
+    get('dialog', overlay),
+    () => {
+      choosePlaylist()
+      go(current.name === 'map' ? 'welcome' : 'map')
+    },
+    startRound,
+  )
   for (const [key] of settings) {
     const b = get(`[data-key="${key}"]`, overlay)
     b.onclick = () => {
       if (key === 'sound') {
         toggleSound()
+        get('#song-tip', overlay).textContent = songTip()
         stopSample()
       } else {
         state[key] = !state[key]
@@ -214,12 +228,16 @@ function parent() {
     get('#keep', overlay).onclick = parent
     get('#clear', overlay).onclick = () => {
       resetProgress()
+      choosePlaylist()
       go(current.name === 'map' ? 'map' : 'welcome')
       notice('学习记录已清空')
     }
   }
 }
 const adventures = { grove, bakery, brook, den, concert, library, story, review, path, picnic }
+function startRound(n: number) {
+  go(rounds[n][0], rounds[n][1], undefined, n)
+}
 function go(name: Scene, chapter?: number, route?: Route, slot?: number) {
   const returning = !!current?.guide
   if (current) {
@@ -227,6 +245,7 @@ function go(name: Scene, chapter?: number, route?: Route, slot?: number) {
     sound.chime()
   }
   current = new Session(name, go, chapter ?? (isPlace(name) ? nextChapter(name) : 0), route)
+  if (name === 'song') slot ??= songSlots[current.chapter]
   if (slot !== undefined) current.guide = new Guide(current, slot)
   if (isPlace(name)) {
     const id = guide[name][0]
@@ -240,17 +259,17 @@ function go(name: Scene, chapter?: number, route?: Route, slot?: number) {
   climate(name)
   sound.setScene(name)
   play.className = name
-  if (import.meta.env.MODE !== 'portable') showIllustrations(name)
+  if (import.meta.env.MODE !== 'portable' && name !== 'welcome' && name !== 'song') showIllustrations(name)
   for (const key of Object.keys(play.dataset)) delete play.dataset[key]
   nav.className = ''
   if (name === 'welcome') {
     nav.className = 'welcome-nav'
-    nav.innerHTML = `<button id="parent" aria-label="长按一秒打开家长小屋">${icon('lock')}<span>家长</span><small>长按</small></button>`
+    nav.innerHTML = `<button id="parent" aria-label="长按一秒打开家长小屋和儿歌">${icon('lock')}<span>家长 · 儿歌</span><small>长按</small></button>`
     holdButton(get('#parent', nav), parent, () => notice('按住 1 秒，松手进入'))
-    startScreen(current, (n) => go(rounds[n][0], rounds[n][1], undefined, n), returning)
+    startScreen(current, startRound, returning)
     return
   }
-  if (current.guide) {
+  if (current.guide || name === 'song') {
     play.dataset.guided = 'true'
     nav.className = 'guide-nav'
     nav.innerHTML = `<button id="home" aria-label="长按一秒回到首页">${icon('home')}</button>`
@@ -259,7 +278,8 @@ function go(name: Scene, chapter?: number, route?: Route, slot?: number) {
       () => go('welcome'),
       () => notice('按住 1 秒，松手回家'),
     )
-    if (name === 'magic') magicScene(current)
+    if (name === 'song') singAlong(current, nav)
+    else if (name === 'magic') magicScene(current)
     else if (name === 'rescue') rescueScene(current)
     else if (isPlace(name)) adventures[name](current)
     return
@@ -285,6 +305,7 @@ function go(name: Scene, chapter?: number, route?: Route, slot?: number) {
   }
 }
 document.addEventListener('bubu-audio-unavailable', () => {
+  if (current.name === 'song') return
   const failure = document.querySelector<HTMLElement>('#sample-error')
   if (failure) failure.hidden = false
   else notice('没能播放这句话，点气泡再听一次')
@@ -324,5 +345,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) background()
 })
 window.addEventListener('pagehide', background)
+window.addEventListener('hashchange', () => {
+  syncPlaylist()
+  go(location.hash === '#map' ? 'map' : 'welcome')
+})
 go(location.hash === '#map' ? 'map' : 'welcome')
 if (import.meta.env.PROD && import.meta.env.MODE !== 'portable') prepareOffline()

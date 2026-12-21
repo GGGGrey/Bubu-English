@@ -99,6 +99,9 @@ function load(clip: string) {
     if (cache.get(clip) === request) cache.delete(clip)
     return null
   })
+  // Even a short song can occupy 6 MB of decoded PCM at 48 kHz on iPad.
+  if (clip.startsWith('song-'))
+    for (const key of cache.keys()) if (key.startsWith('song-')) cache.delete(key)
   // Bound decoded PCM memory on older devices.
   if (cache.size >= 40) cache.delete(cache.keys().next().value!)
   cache.set(clip, request)
@@ -137,6 +140,49 @@ export function silence() {
     echoUntil = performance.now() + 160
   }
   playing = false
+}
+// Use the same single-file decoder and cancellation path as dialogue.
+// A song is the main instruction. The background music setting never mutes it.
+// Read the audio clock rather than accumulating animation frame deltas.
+export async function playSong(clip: string, offset: number, length: number) {
+  silence()
+  const ticket = seq
+  if (!state.sound) {
+    const start = performance.now()
+    return { elapsed: () => offset + (performance.now() - start) / 1000, length, running: () => true }
+  }
+  if (!ctx) return
+  const context = ctx
+  const buffer = await load(clip)
+  if (!buffer || ticket !== seq || document.hidden) return
+  const source = context.createBufferSource()
+  source.buffer = buffer
+  const gain = context.createGain()
+  source.connect(gain).connect(bus)
+  line = { source, gain }
+  duck(true)
+  playing = true
+  const start = context.currentTime
+  gain.gain.value = 0.76
+  if (offset > 0) {
+    gain.gain.setValueAtTime(0, start)
+    gain.gain.linearRampToValueAtTime(0.76, start + 0.018)
+  }
+  source.onended = () => {
+    source.disconnect()
+    gain.disconnect()
+    if (ticket === seq) {
+      line = undefined
+      playing = false
+      duck(false)
+    }
+  }
+  source.start(start, Math.min(offset, buffer.duration))
+  return {
+    elapsed: () => offset + context.currentTime - start,
+    length: buffer.duration,
+    running: () => context.state === 'running',
+  }
 }
 // All parts of one utterance, including pauses, share a cancellation token.
 // A touch, new prompt, microphone activation or scene change supersedes the entire line.
@@ -228,7 +274,8 @@ function playNote() {
     !state.sound ||
     !state.music ||
     document.hidden ||
-    scene === 'concert'
+    scene === 'concert' ||
+    scene === 'song'
   )
     return
   const i = note++ % tune.length,

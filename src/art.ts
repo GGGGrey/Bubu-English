@@ -1,5 +1,8 @@
 import type { Color } from './store'
 const paths = {
+  note: '<path d="M8 4.5Q8 3 9.6 2.9l10-1.6Q21.5 1 21.5 3v13c0 5-8.2 6.7-8.2 2 0-2.6 3-4.1 5.5-3.9V7L10.5 8.4v9.2c0 5.3-8.6 7.2-8.6 2.1 0-2.6 3.3-4.4 6.1-4z"/>',
+  pause:
+    '<rect x="5" y="3" width="5" height="18" rx="1.9"/><rect x="14" y="3" width="5" height="18" rx="1.9"/>',
   lock: '<rect x="4" y="10" width="16" height="12" rx="3" stroke="none"/><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke-width="2.6"/><path d="M12 15v3" stroke="white" stroke-width="2.4"/>',
   home: '<path d="M3 10.7 10.4 4a2.4 2.4 0 0 1 3.2 0l7.4 6.7c1.2 1.1.5 2.8-1 2.8h-1.3v5.8a2 2 0 0 1-2 2h-3v-5.5h-3.4v5.5h-3a2 2 0 0 1-2-2v-5.8H4c-1.5 0-2.2-1.7-1-2.8Z"/>',
   sound:

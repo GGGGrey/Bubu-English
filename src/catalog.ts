@@ -169,4 +169,12 @@ export const rounds = [
   ['bakery', 1, '粉红奶昔', '加水果和牛奶'],
   ['den', 1, '洗漱时间', '照顾布布'],
   ['den', 2, '晚安布布', '找睡前用品'],
+  ['song', 0, '拍手歌', '拍手、挥手、定住'],
+  ['song', 1, '开车歌', '握好方向盘，听到 Stop 停车'],
+  ['song', 2, '颜色歌', '蓝天、红玫瑰和黄太阳'],
 ] as const
+
+// Saved rounds are identified by slot, never by their position in the menu.
+// Insert a movement break without changing any of the ten existing IDs.
+export const playOrder: readonly number[] = [0, 1, 11, 2, 3, 12, 4, 5, 10, 6, 7, 8, 9]
+export const songSlots = rounds.flatMap(([name], i) => (name === 'song' ? [i] : []))

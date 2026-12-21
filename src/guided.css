@@ -244,7 +244,7 @@
   }
 }
 #play[data-guided] button:not(.pickable, #done, #bubble),
-#play[data-guided]:not([data-turn='choose'], [data-turn='rest']) button {
+#play[data-guided]:not([data-turn='choose'], [data-turn='rest'], [data-turn='perform']) button {
   pointer-events: none !important;
   cursor: default;
 }

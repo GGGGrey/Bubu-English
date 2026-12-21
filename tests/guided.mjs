@@ -133,7 +133,8 @@ try {
   assert.equal(await count('dialog'), 0)
   await hold('#parent')
   await wait('dialog[open]')
-  assert.equal(await count('#round-choice option'), 10)
+  assert.equal(await count('#round-choice option'), 13)
+  assert.equal(await count('.song-buttons button'), 3)
   assert.equal(await page.locator('#round-choice').inputValue(), '0')
   await shots('family')
   await tap('#close')
@@ -216,18 +217,21 @@ try {
   await page.reload()
   await wait('#start')
   const routes = [
-    ['rescue', 4],
-    ['grove', 3],
-    ['bakery', 4],
-    ['brook', 4],
-    ['concert', 3],
-    ['den', 3],
-    ['bakery', 4],
-    ['den', 3],
-    ['den', 4],
+    ['rescue', 4, 1],
+    ['song', 0, 11],
+    ['grove', 3, 2],
+    ['bakery', 4, 3],
+    ['song', 0, 12],
+    ['brook', 4, 4],
+    ['concert', 3, 5],
+    ['song', 0, 10],
+    ['den', 3, 6],
+    ['bakery', 4, 7],
+    ['den', 3, 8],
+    ['den', 4, 9],
   ]
-  for (const [index, [scene, steps]] of routes.entries()) {
-    const n = index + 1
+  for (const [index, [scene, steps, n]] of routes.entries()) {
+    assert.equal((await progress()).nextRound, n)
     const [width, height] = process.env.SIZE
       ? process.env.SIZE.split('x').map(Number)
       : n % 2 === 1
@@ -237,6 +241,11 @@ try {
     await page.waitForTimeout(510)
     await tap('#start')
     await wait('#play.' + scene + '[data-guided]')
+    if (scene === 'song') {
+      await wait('#play[data-mode=playing]')
+      assert.equal(await count('#mic, #sound'), 0)
+      await page.waitForSelector('#play.settled', { timeout: 60000 })
+    }
     for (let i = 0; i < steps; i++) {
       await next()
       const target = '#play[data-turn=choose] .point-here.pickable'
@@ -268,11 +277,11 @@ try {
     }
     await returnHome()
     const p = await progress()
-    assert.equal(p.nextRound, (n + 1) % 10)
+    assert.equal(p.nextRound, routes[index + 1]?.[2] ?? 0)
     assert.equal(p.guidedPlays[n], 1)
     console.log('Completed', n + 1, scene, 'with', steps, 'touches')
   }
-  assert.deepEqual((await progress()).guidedPlays, Array(10).fill(1))
+  assert.deepEqual((await progress()).guidedPlays, Array(13).fill(1))
   await hold('#parent')
   await page.selectOption('#round-choice', '3')
   await tap('#close')
@@ -288,7 +297,7 @@ try {
   assert.equal((await progress()).nextRound, 3)
   assert.deepEqual(errors, [])
   assert.deepEqual(audio, [])
-  console.log('All ten rounds, persisted progress, manual choice, free map and offline media OK')
+  console.log('All thirteen rounds, persisted progress, manual choice, free map and offline media OK')
 } catch (e) {
   console.error(
     await page.locator('#play').evaluate((el) => [el.className, el.dataset, el.innerText.slice(0, 160)]),

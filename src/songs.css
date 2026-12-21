@@ -1,0 +1,575 @@
+/* The little theatre has a single centre of attention. The curtain and
+   orchestra pit extend beyond the 4:3 artwork on unusual screen sizes. */
+#play.welcome.recital,
+#play.song[data-song='clap'] {
+  background: linear-gradient(#302057, #52227b 42%, #873651 68%, #5f1e5c);
+}
+.recital .wordmark,
+.recital .duo,
+.welcome:not(.recital) .concert-title {
+  display: none;
+}
+.recital .start-art:before,
+[data-song='clap'] .song-set {
+  content: '';
+  position: absolute;
+  width: clamp(100vh, 100%, 162vh);
+  height: 100%;
+  left: 50%;
+  translate: -50%;
+  background: var(--img-concert) center/100% 100% no-repeat;
+}
+.recital .start-art:after,
+[data-song='clap'] .song-set:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 61%, #4210455c);
+}
+.recital .concert-title {
+  position: absolute;
+  left: 50%;
+  width: max-content;
+  top: 69%;
+  translate: -50% -50%;
+  font-size: min(8.75vh, 10.3vw);
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #fff9d6;
+  text-align: center;
+  -webkit-text-stroke: 0.112em #6b3093;
+  paint-order: stroke fill;
+  text-shadow: 0 0.083em #793288;
+  filter: drop-shadow(0 0.072em 0 #42146272);
+  z-index: 1;
+}
+#play.recital #start {
+  background: linear-gradient(#df9cfe, #b952ed 41%, #9732de 78%, #8721cc);
+  box-shadow:
+    0 0.075em 0 #ffbc76,
+    0 0.15em 0.24em #4212606b,
+    inset 0 -0.08em 0.12em #7325c9,
+    inset 0 0.04em 0.06em #fff9;
+  text-shadow:
+    0 0.045em 0 #7d22c0,
+    0 0.05em 0.09em #5d128797;
+  bottom: max(4.4%, var(--bottom));
+}
+#play.recital #start .icon {
+  color: #ffe884;
+  filter: drop-shadow(0 0.05em 0.025em #8f3aba);
+}
+#nav.guide-nav #song-pause {
+  width: clamp(46px, 8.2vmin, 84px);
+  height: clamp(46px, 8.2vmin, 84px);
+  border-radius: 50%;
+  background: #fffdf0eb;
+  box-shadow: 0 3px 0 #4b276645;
+  color: #277d82;
+  font-size: clamp(24px, 4.8vmin, 48px);
+}
+#nav.guide-nav #song-pause.resume-song {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  width: clamp(86px, 19vmin, 160px);
+  height: clamp(86px, 19vmin, 160px);
+  font-size: clamp(42px, 10vmin, 88px);
+  color: white;
+  border: 6px solid #fff8dc;
+  background: linear-gradient(#54ebcf, #00b5a1 54%, #008782);
+  box-shadow:
+    0 6px 0 #ffc777,
+    0 10px 24px #2a103c55;
+}
+.song:is([data-mode='paused'], [data-mode='retry'])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #28134563;
+}
+.song #song-cue {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  top: 43%;
+  width: min(76vw, 55vh);
+  aspect-ratio: 1;
+  --bob: 0%;
+  --impact: 0;
+}
+.song #song-cue:active {
+  scale: 1;
+}
+.song .sing-line {
+  --ink: #532a85;
+  z-index: 2;
+  width: max-content;
+  max-width: 94%;
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  bottom: max(4.2%, var(--bottom));
+  text-align: center;
+  color: var(--ink);
+  font-size: min(7.45vh, 6.85vw);
+  line-height: 1.28;
+  font-weight: 640;
+  background: linear-gradient(#fffcf6, #fff3cf);
+  border: 0.06em solid #fffff6;
+  border-radius: 0.73em;
+  box-shadow:
+    0 0.072em #edb370,
+    0 0.16em 0.32em #46286345;
+  padding: 0.16em 0.59em 0.17em;
+  min-width: 4em;
+  pointer-events: none;
+}
+.song.your-turn .sing-line {
+  background: linear-gradient(#f1fff9, #c5fff0);
+  --ink: #0d685e;
+  box-shadow:
+    0 0.072em #42bda0,
+    0 0.16em 0.32em #46286345;
+}
+.song .lyric {
+  white-space: nowrap;
+  letter-spacing: -0.016em;
+}
+.song .lyric span {
+  display: inline-block;
+  position: relative;
+  transition: translate 0.095s ease-out;
+}
+.song .lyric .lit {
+  color: var(--word, #c4246e);
+  translate: 0 -0.055em;
+}
+.song .lyric .lit:before {
+  content: '';
+  position: absolute;
+  bottom: -0.007em;
+  left: 7%;
+  right: 7%;
+  height: 0.083em;
+  border-radius: 1em;
+  background: currentColor;
+  opacity: 0.74;
+}
+.song .translation {
+  font:
+    600 clamp(14px, 2.44vmin, 25px)/1.36 system-ui,
+    sans-serif;
+  color: #79565f;
+  margin-top: 0.26em;
+}
+.song .translation:empty {
+  display: none;
+}
+#play.song.settled .sing-line {
+  display: none;
+}
+#play.song.settled .bubble {
+  font-size: min(6vh, 6.75vw);
+  text-align: center;
+  max-width: 94%;
+}
+.song.settled .bubble:after {
+  display: none;
+}
+.song[data-cue='freeze'],
+.song[data-cue='blue'] {
+  --word: #005dda;
+}
+.song[data-cue='wave'],
+.song[data-cue='go'] {
+  --word: #008055;
+}
+.song[data-cue='red'],
+.song[data-cue='stop'] {
+  --word: #d52b35;
+}
+.song[data-cue='yellow'] {
+  --word: #b95e00;
+}
+.song[data-song='clap'] #song-cue {
+  width: min(53vw, 38vh);
+  top: 66%;
+  aspect-ratio: 1.52;
+}
+.gesture {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  inset: 0;
+  translate: 0 var(--bob);
+}
+.mitten {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 49%;
+  left: 0;
+  filter: drop-shadow(0 0.65vmin 0.5vmin #4f215b69);
+  transform-origin: 50% 90%;
+}
+.mitten.right-palm {
+  left: auto;
+  right: 0;
+}
+.mitten.right-palm > g {
+  transform: translateX(100%) scaleX(-1);
+}
+.gesture .impact,
+.gesture .icy {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 24%;
+  aspect-ratio: 1;
+}
+.gesture .impact {
+  opacity: var(--impact);
+  scale: calc(0.5 + var(--impact) * 0.5);
+  color: #fff16c;
+  filter: drop-shadow(0 0.2em 0 #ed8730);
+}
+.gesture .icon {
+  width: 100%;
+  height: 100%;
+}
+.gesture .icy {
+  display: none;
+}
+[data-cue='wave'] .left-palm {
+  left: 26%;
+}
+[data-cue='wave'] .right-palm,
+[data-cue='freeze'] .mitten {
+  display: none;
+}
+[data-cue='freeze'] .gesture .icy {
+  display: block;
+  top: 46%;
+  width: 66%;
+  color: #f6ffff;
+  filter: drop-shadow(0 0 0.5vmin #1559c0) drop-shadow(0 0 1.5vmin #84faff);
+}
+.song[data-song='go'] {
+  background: #b6cefd;
+}
+.song:is([data-cue='stop'], [data-cue='freeze'], [data-mode='paused'], [data-mode='retry']) ~ #weather {
+  visibility: hidden;
+}
+.song[data-mode='intro'] .sing-line {
+  font-size: min(6.85vh, 6.6vw);
+}
+.song[data-mode='paused'] .lyric {
+  opacity: 0.69;
+}
+@media (min-aspect-ratio: 162/100) {
+  #play.welcome.recital,
+  #play.song[data-song='clap'] {
+    background:
+      linear-gradient(#240b4555, transparent 24%, #270c4e9f),
+      repeating-linear-gradient(92deg, #34123c, #592266 2.1vh, #772774 4.5vh, #43194e 7.5vh, #34123c 8.7vh);
+  }
+  .recital .start-art:before,
+  [data-song='clap'] .song-set {
+    box-shadow: 0 0 3vh #270737b0;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  #play.welcome.recital,
+  #play.song[data-song='clap'] {
+    background:
+      radial-gradient(circle at 45% 31%, #70408e, transparent 64%),
+      linear-gradient(#251b56, #522878 43%, #783953 67%, #391645);
+  }
+}
+@media (max-width: 580px) and (min-aspect-ratio: 1/1) {
+  #nav.welcome-nav #parent {
+    font-size: 12px;
+    padding: 0 0.52em;
+  }
+  #nav.welcome-nav #parent small {
+    display: none;
+  }
+}
+@media (max-width: 400px) and (min-aspect-ratio: 1/1) {
+  #play.welcome .wordmark {
+    font-size: 7.7vw;
+    left: 46%;
+  }
+}
+[data-song='go'] .song-set {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 111%;
+  background: var(--img-snow) center/cover no-repeat;
+}
+.song[data-song='go'] #song-cue {
+  --drive: 0;
+  width: min(98vw, 139vh);
+  aspect-ratio: 2.1;
+  top: 44%;
+}
+.rolling-car {
+  position: absolute;
+  width: 73%;
+  left: calc(var(--drive) * 6%);
+  bottom: 0;
+  aspect-ratio: 1.5;
+  translate: 0 var(--bob);
+}
+.traffic-post {
+  position: absolute;
+  width: 18%;
+  bottom: 5%;
+  height: 64%;
+  right: 3%;
+}
+.traffic-post:before {
+  content: '';
+  position: absolute;
+  left: 43%;
+  top: 50%;
+  height: 50%;
+  width: 14%;
+  border-radius: 1vmin;
+  background: linear-gradient(90deg, #995f48, #ffdec1, #bd6e4a);
+}
+.traffic-post > div {
+  position: relative;
+  aspect-ratio: 1;
+  background: linear-gradient(#494272, #302545);
+  box-shadow:
+    0 0.8vmin 0 #c19069,
+    0 1.8vmin 2.5vmin #54356266;
+  border: 0.82vmin solid #fff6e6;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.traffic-post span {
+  width: 87%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: radial-gradient(circle at 41% 18%, #bafa9d, #34c654 48%, #008767 100%);
+  box-shadow:
+    inset 0 0.48vmin 0.48vmin #ffffff9c,
+    inset 0 -1vmin 1vmin #2251692f;
+}
+.traffic-post .icon {
+  width: 64%;
+  height: 64%;
+  filter: drop-shadow(0 0.3vmin 0.12vmin #0348564d);
+}
+.traffic-post .i-stop,
+.traffic-post .i-star,
+[data-cue='stop'] .traffic-post .i-play,
+[data-cue='finale'] .traffic-post .i-play {
+  display: none;
+}
+[data-cue='stop'] .traffic-post span {
+  background: radial-gradient(circle at 46% 18%, #ffad9e, #fe3341 51%, #be1738);
+}
+[data-cue='stop'] .traffic-post .i-stop {
+  display: block;
+}
+[data-cue='finale'] .traffic-post span {
+  background: linear-gradient(#ffe679, #fa902c);
+}
+[data-cue='finale'] .traffic-post .i-star {
+  display: block;
+}
+[data-song='go'] .road {
+  bottom: 22%;
+}
+.song[data-song='colors'] .song-set {
+  position: absolute;
+  inset: 0;
+  background: #9adffb var(--img-meadow) center/cover no-repeat;
+}
+.colors {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  translate: 0 var(--bob);
+}
+.colors svg {
+  display: none;
+  filter: drop-shadow(0 1vmin 0.68vmin #144b6a42);
+  width: 100%;
+  height: auto;
+}
+[data-cue='blue'] .colors .sky,
+[data-cue='red'] .colors .rose,
+[data-cue='yellow'] .colors .sun {
+  display: block;
+}
+[data-cue='finale'] .colors {
+  width: 156%;
+  left: -28%;
+  grid-template-columns: repeat(3, 1fr);
+}
+[data-cue='finale'] .colors svg {
+  display: block;
+}
+.song-choices {
+  background: #f4eaff;
+  color: #653798;
+  padding: 3px 14px 11px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.song-choices small {
+  font-size: 13px;
+}
+.song-buttons {
+  display: flex;
+  gap: 8px;
+}
+dialog .song-buttons button {
+  display: flex;
+  gap: 0.26em;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  min-height: 46px;
+  border-radius: 14px;
+  background: #fff;
+  color: #7727a8;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 0 #d6b8ed;
+}
+.song-buttons button:nth-child(2) {
+  color: #ae4c12;
+}
+.song-buttons button:nth-child(3) {
+  color: #146399;
+}
+.song-choices p {
+  font-size: 13px;
+  line-height: 1.48;
+  margin: 11px 0 0;
+  color: #57476d;
+}
+.release-id {
+  margin-left: 0.6em;
+  font-size: 13px;
+  font-weight: 550;
+  color: #517976;
+}
+#install-update {
+  display: block;
+  color: #10634e;
+  background: #dcf7e9;
+  border-radius: 14px;
+  padding: 0.7rem;
+  margin: 0 auto 0.6em;
+  text-align: center;
+}
+@media (max-aspect-ratio: 1/1) {
+  .recital .start-art:before,
+  [data-song='clap'] .song-set {
+    width: min(132vw, 115vh);
+    height: min(100%, 108vw);
+    top: max(0%, 47% - 52vw);
+    mask-image: linear-gradient(transparent, #000 7%, #000 74%, transparent);
+    -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 74%, transparent);
+  }
+  #play.recital #start {
+    bottom: max(8%, var(--bottom));
+  }
+  .recital .concert-title {
+    top: 64%;
+    font-size: min(9.9vw, 8vh);
+  }
+  .song[data-song='clap'] #song-cue {
+    top: 65%;
+    width: min(52vw, 35vh);
+  }
+  .song .sing-line {
+    bottom: max(7%, var(--bottom));
+  }
+  .song[data-song='go'] #song-cue {
+    width: 100vw;
+    top: 51%;
+  }
+  [data-song='go'] .road {
+    bottom: 25%;
+  }
+  .song[data-song='colors'] #song-cue {
+    width: min(74vw, 52vh);
+  }
+  [data-cue='finale'] .colors {
+    width: 130%;
+    left: -15%;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  .recital .start-art:before,
+  [data-song='clap'] .song-set {
+    width: 136vw;
+    height: 109vw;
+    top: max(0%, 39% - 42vw);
+  }
+  #play.recital #start {
+    bottom: max(12%, var(--bottom));
+  }
+  .recital .concert-title {
+    top: 63%;
+    font-size: 11vw;
+  }
+  .song[data-song='clap'] #song-cue {
+    top: 63%;
+    width: min(65vw, 37vh);
+  }
+  .song .sing-line {
+    bottom: max(11%, var(--bottom));
+    font-size: 6.82vw;
+  }
+  .song[data-song='go'] #song-cue {
+    top: 52%;
+  }
+  .song[data-song='colors'] #song-cue {
+    width: 81vw;
+    top: 44%;
+  }
+  [data-cue='finale'] .colors {
+    width: 120%;
+    left: -10%;
+  }
+}
+@media (max-width: 365px) {
+  .song-buttons button svg {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 6/5) {
+  #nav.welcome-nav #parent {
+    padding: 0 0.5em;
+    gap: 0.23em;
+  }
+  .welcome .wordmark {
+    font-size: 8.65vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .song .lyric .lit {
+    translate: 0;
+  }
+  .gesture .impact {
+    display: none;
+  }
+}

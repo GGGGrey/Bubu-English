@@ -1,5 +1,7 @@
 import { icon, showTap } from './art'
-import { rounds } from './catalog'
+import { rounds, playOrder, songSlots } from './catalog'
+import { choosePlaylist, nextSlot, songsOnly, titles } from './playlist'
+import { showIllustrations } from './illustrations'
 import { get, play, type Session } from './scene'
 import { state, save } from './store'
 
@@ -42,6 +44,19 @@ export function holdButton(button: HTMLElement, activate: () => void, explain: (
     if (event.detail === 0 && pointer < 0) activate()
   }
 }
+function showCover() {
+  const [scene, chapter, name] = rounds[nextSlot()]
+  const singing = scene === 'song'
+  const start = get('#start')
+  play.classList.toggle('recital', singing)
+  get('.concert-title').textContent = singing ? titles[chapter][1] : ''
+  start.setAttribute('aria-label', (singing ? '唱儿歌，' : '开始玩，') + name)
+  start.innerHTML =
+    icon(singing ? 'note' : 'play') +
+    (singing ? '<span lang="en">Sing!</span>' : '<span lang="en">Play!</span>')
+  if (import.meta.env.MODE !== 'portable')
+    showIllustrations(singing ? 'song' : 'welcome', singing ? ['concert'] : [])
+}
 export function startScreen(session: Session, begin: (slot: number) => void, returning: boolean) {
   const letters = [...'BubuEnglish']
     .map((letter, i) => {
@@ -62,8 +77,10 @@ export function startScreen(session: Session, begin: (slot: number) => void, ret
     })
     .join('')
   play.innerHTML = `<div class="start-art"><h1 class="wordmark" aria-label="Bubu English"><span aria-hidden="true">${letters}</span></h1>
-    <div class="duo" aria-hidden="true"></div></div>
-    <button id="start" aria-label="开始玩，${rounds[state.progress.nextRound][2]}">${icon('play')}<span lang="en">Play!</span></button>`
+    <div class="duo" aria-hidden="true"></div>
+    <div class="concert-title" lang="en"></div></div>
+    <button id="start"></button>`
+  showCover()
   // Done and Play sit within reach of the same small hand. An ongoing burst
   // of taps must end before it can start a second round.
   const start = get('#start')
@@ -88,26 +105,53 @@ export function startScreen(session: Session, begin: (slot: number) => void, ret
     last = now
   }
   start.onclick = (event) => {
-    if (!blocked || event.detail === 0) begin(state.progress.nextRound)
+    if (!blocked || event.detail === 0) begin(nextSlot())
   }
+}
+export function songTip() {
+  return state.sound
+    ? '点一首，跟着拍手、转方向盘或指颜色。每首结束后停下来，不录音、不打分。'
+    : '游戏声音已关闭。想听儿歌，请先打开下方的「游戏声音」。'
 }
 export function parentModes(free: boolean) {
   const index = state.progress.nextRound
   const choose = `<label class="round-choice" for="round-choice"><span>下一轮</span>
-    <select id="round-choice">${rounds.map(([, , name, description], n) => `<option value="${n}" ${index === n ? 'selected' : ''}>${name} · ${description}</option>`).join('')}</select>
+    <select id="round-choice">${playOrder.map((n) => `<option value="${n}" ${index === n ? 'selected' : ''}>${rounds[n][2]} · ${rounds[n][3]}</option>`).join('')}</select>
     </label>`
-  return `<section class="parent-modes"><div class="pref-head">
+  const songs = `<section class="song-choices"><div class="pref-head"><strong>一起唱儿歌</strong>
+  ${songsOnly() ? '<button class="change" id="leave-songs">回到跟着玩</button>' : '<small>约 30 秒一首</small>'}</div>
+  <div class="song-buttons">${songSlots.map((slot, i) => `<button data-sing="${i}">${icon('note')}${rounds[slot][2]}</button>`).join('')}</div>
+  <p id="song-tip">${songTip()}</p></section>`
+  return `${songs}<section class="parent-modes"><div class="pref-head">
     <strong>${free ? '自由地图' : '跟着玩'}</strong>
     <button class="change" id="switch-mode">${free ? '回到跟着玩' : '打开自由地图'}${icon('next')}</button></div>
     <p class="guide">${free ? '点地图选关、读绘本或使用麦克风。下次打开默认回到「跟着玩」。' : '每轮只玩一个小游戏。先听，再点发光的物品。长按左上角小房子可以退出。'}</p>
     ${choose}</section>`
 }
-export function bindMode(panel: HTMLElement, change: () => void) {
+export function bindMode(panel: HTMLElement, change: () => void, sing: (slot: number) => void) {
+  for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-sing]')) {
+    button.onclick = () => {
+      const song = Number(button.dataset.sing)
+      choosePlaylist(song)
+      sing(songSlots[song])
+    }
+  }
+  const back = get('#leave-songs', panel)
+  if (back)
+    back.onclick = () => {
+      choosePlaylist()
+      showCover()
+      get('#close', panel).click()
+    }
   get('#switch-mode', panel).onclick = change
   const pick = get<HTMLSelectElement>('#round-choice', panel)
   pick.onchange = () => {
-    state.progress.nextRound = pick.selectedIndex
+    state.progress.nextRound = Number(pick.value)
     save()
-    document.getElementById('start')?.setAttribute('aria-label', '开始玩，' + rounds[pick.selectedIndex][2])
+    if (document.getElementById('start')) {
+      choosePlaylist()
+      showCover()
+      back?.remove()
+    }
   }
 }

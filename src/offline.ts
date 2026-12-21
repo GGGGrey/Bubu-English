@@ -1,6 +1,9 @@
 // The worker handles only this installation. Nothing in this panel asks for a
 // microphone or downloads its model. The portable edition is already self-contained.
+import { version } from '../package.json'
+
 type Progress = {
+  edition?: string
   mode: '' | 'core' | 'pictures'
   core: number
   total: number
@@ -40,6 +43,15 @@ function watch() {
 function paint() {
   const panel = document.querySelector<HTMLElement>('#offline')
   if (!panel) return
+  // An already open tab can still be running the previous document after
+  // its service worker has updated. Never interrupt a game to switch versions.
+  const update = document.querySelector<HTMLButtonElement>('#install-update')
+  if (update) {
+    const next = data?.edition
+    update.hidden = !next || next.localeCompare(version, 'en', { numeric: true }) <= 0
+    update.textContent = '新版 ' + (next ?? '') + ' 已就绪，点此重新打开'
+    update.onclick = () => location.reload()
+  }
   const title = panel.querySelector<HTMLElement>('strong')!
   const details = panel.querySelector<HTMLElement>('p')!
   const action = panel.querySelector<HTMLButtonElement>('button')!

@@ -8,8 +8,21 @@ import { hashes, ranges, expanded } from './recordings.mjs'
 const read = (file) => readFileSync('dist/' + file)
 const digest = (bytes) => createHash('sha256').update(bytes).digest('base64')
 const files = Object.keys(hashes).sort()
-assert(files.length >= 567, 'Check for missing iPad recordings against the verified 2.1.1 catalogue')
-for (const name of ['find-blue', 'talk-3-0', 'talk-3-0-zh', 'sleep-1', 'sleep-1-zh', 'q-apple', 'go'])
+const music = ['clap', 'go', 'colors'].flatMap((id) => ['song-' + id, 'cue-' + id, 'cue-' + id + '-zh'])
+assert(
+  files.length - music.length >= 567,
+  'Check for missing iPad recordings against the verified 2.1.1 catalogue',
+)
+for (const name of [
+  'find-blue',
+  'talk-3-0',
+  'talk-3-0-zh',
+  'sleep-1',
+  'sleep-1-zh',
+  'q-apple',
+  'go',
+  ...music,
+])
   assert(hashes[name + '.mp3'], 'Missing audition or game cue ' + name)
 assert.deepEqual(
   readdirSync('dist/audio')
@@ -55,7 +68,8 @@ for (const file of files) {
   assert.equal(digest(packs.get(path).subarray(start, end)), hashes[file], 'Offline bytes ' + file)
 }
 const ipad = read('ipad.html')
-assert(read('kids.html').equals(ipad), 'Both iPad links must carry identical voices')
+for (const entry of ['kids.html', 'sing.html'])
+  assert(read(entry).equals(ipad), entry + ' must carry all iPad voices and songs')
 for (const file of ['ipad.html', 'lite.html']) {
   const html = read(file).toString()
   if (file === 'ipad.html') assert(html.includes('rel="manifest" href="./ipad.webmanifest"'))
