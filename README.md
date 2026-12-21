@@ -1,6 +1,6 @@
 # Bubu English · 布布奇妙世界 2.0
 
-**[▶ 开始玩](https://ggggrey.github.io/Bubu-English/play.html)**　·　[常用首页](https://ggggrey.github.io/Bubu-English/)　·　[单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)　·　[语音选择](#选择语音)　·　[离线使用](#离线使用)
+**[▶ 开始玩](https://ggggrey.github.io/Bubu-English/play.html)**　·　[常用首页](https://ggggrey.github.io/Bubu-English/)　·　[单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)　·　[亲子陪玩卡 PDF](docs/Bubu-English-family.pdf)　·　[语音选择](#选择语音)　·　[离线使用](#离线使用)
 
 和布布、露米一起玩英语。适合刚接触英语、还不识字的小朋友和大人共玩。听声音、选图片、动动手都能继续。全程可以不开麦克风。
 
