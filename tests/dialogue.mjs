@@ -44,9 +44,21 @@ const order = async (...expected) => {
   )
   return heard
 }
-const tap = async (s) => {
+const tap = async (s, beginListening = false) => {
   const el = page.locator(s).first()
   await el.waitFor({ state: 'visible' })
+  // Bound the sample to the actual choice. A slow topic announcement can start
+  // while Playwright measures the button, before the child's tap reaches the app.
+  if (beginListening)
+    await el.evaluate((button) =>
+      button.addEventListener(
+        'click',
+        () => {
+          window.order.length = 0
+        },
+        { capture: true, once: true },
+      ),
+    )
   const { x, y, width, height } = await el.boundingBox()
   await page.touchscreen.tap(x + width * 0.5, y + height * 0.5)
   await page.waitForTimeout(process.env.WEBKIT ? 170 : 90)
@@ -88,11 +100,9 @@ try {
   )
   await tap('#journey')
   await tap('[data-trip="3"]')
-  await reset()
-  await tap('[data-step="3"]')
+  await tap('[data-step="3"]', true)
   await order('talk-3-0', 'talk-3-0-zh')
-  await reset()
-  await tap('[data-answer="0"]')
+  await tap('[data-answer="0"]', true)
   const demo = await order('talk-3-0-0', 'talk-3-0-0-zh', 'try-it', 'try-it-zh', 'talk-3-0-0-reply')
   const gap = demo[4].time - demo[3].time - demo[3].length
   assert(gap > 2800 && gap < 4600)
@@ -105,19 +115,16 @@ try {
   assert.deepEqual(await page.evaluate(() => window.order), [])
   await tap('#shelf')
   await tap('[data-book="0"]')
-  await reset()
-  await tap('#auto')
+  await tap('#auto', true)
   await order('duck-1', 'duck-1-zh', 'duck-2', 'duck-2-zh', 'duck-3')
   await page.waitForSelector('.story-choice')
   await page.waitForTimeout(3200)
   assert.equal(await page.getAttribute('#play', 'data-page'), '2')
-  await reset()
-  await tap('[data-toy=choice0]')
+  await tap('[data-toy=choice0]', true)
   await order('duck-4a', 'duck-4a-zh', 'duck-5', 'duck-5-zh')
   await tap('#home')
   await tap('#shelf')
-  await reset()
-  await tap('[data-book="0"]')
+  await tap('[data-book="0"]', true)
   await order('duck-1')
   await page.waitForTimeout(2550)
   assert.deepEqual(await page.evaluate(() => window.order.map((c) => c.id)), ['duck-1'])
@@ -138,16 +145,14 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' })
   await tap('#shelf')
   await tap('[data-tab="1"]')
-  await reset()
-  await tap('[data-lesson=grove-0]')
+  await tap('[data-lesson=grove-0]', true)
   await page.waitForFunction(() => window.order.length >= 1)
   const id = await page.evaluate(() => window.order[0].id)
   assert.match(id, /^again-q-(cat|rabbit|duck)$/)
   assert.equal(await page.innerText('#phrase'), lines[id][0])
   await tap('#chapters')
   await tap('[data-tab="2"]')
-  await reset()
-  await tap('#review')
+  await tap('#review', true)
   await order('w-teddy')
   await tap('#chapters')
   await tap('[data-lesson=concert-2]')

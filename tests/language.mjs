@@ -82,12 +82,25 @@ try {
   await tap('#close')
   await clear()
   await tap('#lumi')
-  await expect('find-blue')
-  await page.waitForTimeout(1000)
   if (process.env.WEBKIT) {
-    // On WebKit, switching from touchscreen to mouse can defer the first pointer event by several seconds.
-    await tap('#blue')
+    // Get the tap coordinates as soon as the English audio starts. Waiting for
+    // another actionability check can cost the whole response window on WebKit.
+    const center = await page.waitForFunction(
+      () => {
+        const gem = document.querySelector('#blue')
+        if (!gem || !window.order.length) return false
+        const b = gem.getBoundingClientRect()
+        return { id: window.order[0].id, x: b.x + b.width / 2, y: b.y + b.height / 2 }
+      },
+      null,
+      { polling: 40 },
+    )
+    const { id, x, y } = await center.jsonValue()
+    assert.equal(id, 'find-blue')
+    await page.touchscreen.tap(x, y)
   } else {
+    await expect('find-blue')
+    await page.waitForTimeout(1000)
     const gem = await page.locator('#blue').boundingBox()
     await page.mouse.move(gem.x + gem.width * 0.5, gem.y + gem.height * 0.5)
     await page.mouse.down()
