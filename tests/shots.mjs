@@ -16,7 +16,7 @@ page.on('console', (m) => {
 page.on('response', (r) => {
   if (r.status() >= 400) console.log('response', r.status(), r.url())
 })
-await page.goto(process.env.BASE_URL || 'http://localhost:3000/', { waitUntil: 'networkidle' })
+await page.goto((process.env.BASE_URL || 'http://localhost:3000/') + '#map', { waitUntil: 'networkidle' })
 const steps = process.env.SIZES?.split(',') || ['1024x768', '1280x720', '390x844', '844x390', '768x1024']
 for (const scene of ['home', 'castle', 'car']) {
   if (scene === 'castle') await page.locator('#magic').tap()

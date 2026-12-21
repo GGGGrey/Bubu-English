@@ -74,7 +74,7 @@ try {
     assert(box)
     await page.touchscreen.tap(box.x + box.width * 0.5, box.y + box.height * 0.72)
   }
-  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.goto(base + '#map', { waitUntil: 'networkidle' })
   await shown('#rescue')
   await snap('map')
   await tap('#sound')

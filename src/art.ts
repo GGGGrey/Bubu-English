@@ -1,5 +1,6 @@
 import type { Color } from './store'
 const paths = {
+  lock: '<rect x="4" y="10" width="16" height="12" rx="3" stroke="none"/><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke-width="2.6"/><path d="M12 15v3" stroke="white" stroke-width="2.4"/>',
   home: '<path d="M3 10.7 10.4 4a2.4 2.4 0 0 1 3.2 0l7.4 6.7c1.2 1.1.5 2.8-1 2.8h-1.3v5.8a2 2 0 0 1-2 2h-3v-5.5h-3.4v5.5h-3a2 2 0 0 1-2-2v-5.8H4c-1.5 0-2.2-1.7-1-2.8Z"/>',
   sound:
     '<path d="M2.8 8.4h3L11 4.1c.9-.8 2-.4 2 .9v14c0 1.3-1.1 1.7-2 .9l-5.2-4.3h-3c-.8 0-1.3-.6-1.3-1.3V9.7c0-.7.5-1.3 1.3-1.3Z"/><path d="M16 8.2q3 3.8 0 7.6M19.4 5q5.4 7 0 14" fill="none" stroke-width="2.1"/>',
@@ -68,4 +69,20 @@ export function micButton() {
   if (import.meta.env.MODE === 'portable')
     return `<button id="mic" aria-label="再听一次"><span class="wave"></span><span class="mic-ball">${icon('sound')}</span><span class="wave"></span></button>`
   return `<button id="mic" aria-label="语音指令" aria-pressed="false"><span class="wave"></span><span class="mic-ball">${icon('mic')}</span><span class="wave"></span></button>`
+}
+
+// Show the gesture once. It belongs to the target and has no hit area of its own.
+export function showTap(target: HTMLElement) {
+  if (target.querySelector('.tap-hint')) return
+  const hint = document.createElement('span')
+  hint.className = 'tap-hint'
+  hint.setAttribute('aria-hidden', 'true')
+  hint.innerHTML = `<svg viewBox="0 0 72 80" fill="#fffdf4" stroke="#237a82" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <path d="M13 17 7 12m14-2-1-6m12 9 4-6" stroke="#ffaf19" stroke-width="4"/>
+    <path d="M24 48V23c0-9 13-9 13 0v14c1-7 11-7 12 1 3-5 10-3 10 3 5-4 10 0 9 7l-1 8q-1 8-8 13H33L15 52c-6-8 2-14 9-4Z"/>
+    <path d="M37 37v7m12-6v7m10-4v6" stroke-width="2.4"/>
+    <rect x="30" y="65" width="33" height="11" rx="5.5" fill="#3addc4"/>
+  </svg>`
+  hint.onanimationend = () => hint.remove()
+  target.append(hint)
 }

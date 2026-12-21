@@ -71,7 +71,12 @@ export function carry(el: HTMLElement, take: (point: Point | null) => void) {
     pointer = -1
     copy?.remove()
     el.classList.remove('carried')
-    if (moved && e.type === 'pointerup') take({ x: e.clientX, y: e.clientY })
+    if (moved && e.type === 'pointerup') {
+      const drop = { x: e.clientX, y: e.clientY }
+      // Small hands often slide a little while tapping. Let go on the toy
+      // itself to pick it, or drag all the way to the bowl, boat or bed.
+      take(play.dataset.guided && over(el, drop) ? null : drop)
+    }
   }
   el.onpointerup = release
   el.onpointercancel = release
@@ -156,6 +161,17 @@ export class Activity {
     const help = () => {
       if (this.s.alive && token === this.generation) this.guide()
     }
+    if (this.s.guide && this.clue) {
+      this.s.guide.ask({
+        target: this.clue,
+        en: this.promptId,
+        zh: this.promptId + '-zh',
+        word: this.echoId,
+        help,
+        retry,
+      })
+      return
+    }
     // A silent device or a missing audio clip must never leave a non-reader stranded.
     this.cancelHint = this.s.after(!state.sound ? 100 : retry ? 2100 : 4700, help)
     void instruction(this.promptId, this.promptId + '-zh', this.echoId, help, retry)
@@ -163,6 +179,7 @@ export class Activity {
   tryAgain(el: HTMLElement, name?: string) {
     if (this.busy || this.s.finished) return
     this.clean()
+    this.s.guide?.answer()
     if (this.target) remember(this.target, 'misses')
     this.helped = true
     bounce(el)
@@ -180,6 +197,7 @@ export class Activity {
     if (this.busy || this.s.finished) return
     this.clean()
     this.busy = true
+    this.s.guide?.answer()
     if (this.target) remember(this.target, this.helped ? 'assisted' : 'independent')
     this.target = undefined
     this.mark()
@@ -209,11 +227,15 @@ export class Activity {
       p.recent = place
     }
     save()
-    play.classList.add('completed')
     get('#chapters').hidden = true
     const last = place === 'review' || s.chapter === 2
     const badge = place === 'review' ? 'book' : chapters[place][s.chapter][0]
     if (place === 'bakery') discover(badge)
+    if (s.guide) {
+      s.guide.finish(line(ending), ending, ending + '-zh')
+      return
+    }
+    play.classList.add('completed')
     const next =
       place === 'review' ? 'map' : last ? places[(places.indexOf(place) + 1) % places.length] : place
     get('#controls').innerHTML =

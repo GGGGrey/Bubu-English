@@ -73,7 +73,7 @@ function paint() {
   } else if (ready) {
     title.textContent = '可以离线玩了'
     details.textContent =
-      '画面和配音已保存。高清图 ' + data.pictures + ' / ' + data.images + '，整套约 6 MB。'
+      '画面和配音已保存。高清图 ' + data.pictures + ' / ' + data.images + '，整套约 7 MB。'
     action.textContent = '保存高清图'
   } else {
     title.textContent = busy ? '正在保存离线内容' : '还有内容未保存'

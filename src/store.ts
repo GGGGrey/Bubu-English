@@ -1,7 +1,7 @@
-import { places, isPlace, reviewToys, trips } from './catalog'
+import { places, isPlace, reviewToys, trips, rounds } from './catalog'
 import type { Place, Toy } from './catalog'
 export type Level = 'magic' | 'rescue'
-export type Scene = 'map' | Level | Place | 'library' | 'story' | 'review' | 'path' | 'picnic'
+export type Scene = 'welcome' | 'map' | Level | Place | 'library' | 'story' | 'review' | 'path' | 'picnic'
 export type Color = 'red' | 'blue' | 'yellow'
 export type Word = 'go' | 'stop' | Color
 export const words: Word[] = ['go', 'stop', 'blue', 'red', 'yellow']
@@ -19,6 +19,8 @@ function fresh() {
     books: [0, 0, 0],
     trails: trips.map(() => [0, 0, 0, 0]),
     lastTrail: 0,
+    nextRound: 0,
+    guidedPlays: rounds.map(() => 0),
     reviews: 0,
     album: {} as Partial<
       Record<Toy, { independent: number; assisted: number; misses: number; earned: boolean }>
@@ -61,6 +63,8 @@ function load() {
     next.reviews = nonNegative(p.reviews)
     next.trails = trips.map((_, i) => [0, 1, 2, 3].map((j) => nonNegative(p.trails?.[i]?.[j])))
     next.lastTrail = nonNegative(p.lastTrail) % trips.length
+    next.nextRound = nonNegative(p.nextRound) % rounds.length
+    next.guidedPlays = rounds.map((_, i) => nonNegative(p.guidedPlays?.[i]))
     for (const toy of reviewToys) {
       const record = p.album?.[toy]
       if (record && typeof record === 'object')

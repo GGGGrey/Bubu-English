@@ -1,0 +1,578 @@
+/* Calm start. The landscape and both friends are decorative, never hotspots. */
+#play.welcome {
+  background: #88deee var(--img-meadow) center / 100% 100% no-repeat;
+  isolation: isolate;
+}
+.duo {
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  width: min(88vw, 82vh);
+  max-height: 55%;
+  aspect-ratio: 1.5;
+  translate: -50%;
+  background: var(--img-hello) center/contain no-repeat;
+  pointer-events: none;
+}
+.duo:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: -2.4%;
+  left: 8%;
+  width: 85%;
+  height: 12%;
+  background: radial-gradient(ellipse, rgba(64, 91, 26, 0.49), rgba(70, 98, 20, 0.23) 38%, transparent 69%);
+  mix-blend-mode: multiply;
+}
+.wordmark {
+  position: absolute;
+  margin: 0;
+  width: max-content;
+  left: 50%;
+  top: 9.7%;
+  transform: translate(-50%, -50%);
+  font: 700 min(9.35vw, 11.3vh)/1 var(--font);
+  letter-spacing: -0.045em;
+  pointer-events: none;
+}
+.wordmark > span {
+  display: flex;
+  isolation: isolate;
+  filter: drop-shadow(0 0.045em 0 #3ca8bf65) drop-shadow(0 0.055em 0.065em #3285a850);
+}
+.wordmark span span {
+  display: block;
+  position: relative;
+  color: #079e97;
+  --light: #10c6b5;
+  --dark: #057e86;
+}
+.wordmark span span:nth-child(5) {
+  margin-left: 0.11em;
+}
+.wordmark .mango {
+  --light: #ffbd1a;
+  --dark: #f56a09;
+}
+.wordmark .berry {
+  --light: #cc72ed;
+  --dark: #8b42bf;
+}
+.wordmark [data-letter]:before,
+.wordmark [data-letter]:after {
+  position: absolute;
+  content: attr(data-letter);
+  inset: 0;
+  color: white;
+  -webkit-text-stroke: 0.157em white;
+  paint-order: stroke fill;
+}
+.wordmark [data-letter]:after {
+  background: linear-gradient(to bottom, var(--light) 15%, var(--dark) 84%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+}
+#play #start,
+#play #done {
+  display: flex;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  font-weight: 660;
+  color: white;
+  gap: 0.26em;
+  border-radius: 5em;
+  border: 0.094em solid #fff9e7;
+  background: linear-gradient(#6cedc8, #1bc8b3 36%, #04b8a9 62%, #009888);
+  box-shadow:
+    0 0.06em 0 #e4bf83,
+    0 0.15em 0.24em #406d4660,
+    inset 0 -0.08em 0.08em #047d78,
+    inset 0 0.04em 0.06em #fff9;
+  text-shadow:
+    0 0.045em 0 #038679,
+    0 0.05em 0.09em #007974a1;
+  padding: 0 0.94em 0.075em 0.79em;
+  height: 1.9em;
+  font-size: clamp(33px, min(8.2vh, 11vw), 92px);
+}
+#play #start {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  bottom: max(4.8%, var(--bottom));
+}
+#play :is(#start, #done) .icon {
+  width: 0.93em;
+  height: 0.93em;
+  filter: drop-shadow(0 0.053em 0.025em #037b79af);
+}
+#play :is(#start, #done):before {
+  content: '';
+  position: absolute;
+  height: 36%;
+  inset: 4% 7% auto;
+  border-radius: 8em 8em 50% 50%;
+  background: linear-gradient(#ffffffe0, #ffffff00);
+  opacity: 0.47;
+}
+#nav.welcome-nav {
+  justify-content: flex-end;
+}
+#nav.welcome-nav #parent,
+#nav.guide-nav #home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  gap: 0.35em;
+  justify-content: center;
+  align-items: center;
+  height: clamp(44px, 6.8vmin, 66px);
+  padding: 0 0.9em;
+  background: #fffff1e6;
+  border: 2px solid #ffffffb3;
+  box-shadow: 0 3px 0 #27627921;
+  border-radius: 5em;
+  font:
+    650 clamp(14px, 2.18vmin, 22px)/1 system-ui,
+    sans-serif;
+  color: #235a69;
+  touch-action: none;
+}
+.welcome-nav .icon {
+  height: 1.13em;
+  width: 1.13em;
+}
+.welcome-nav small {
+  font-size: 0.79em;
+  color: #477981;
+  font-weight: 500;
+}
+#nav.guide-nav #home {
+  height: clamp(46px, 8.2vmin, 84px);
+  width: clamp(46px, 8.2vmin, 84px);
+  padding: 0;
+  font-size: clamp(26px, 4.9vmin, 48px);
+  color: #277d82;
+}
+#nav :is(#home, #parent).holding:after {
+  content: '';
+  background: #8ee3c6;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform-origin: left;
+  animation: hold-progress 1s linear forwards;
+}
+@keyframes hold-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .wordmark {
+    top: 16%;
+    font-size: min(13vw, 10vh);
+  }
+  .duo {
+    bottom: 26%;
+    width: min(95vw, 76vh);
+    max-height: 50%;
+  }
+  #play #start {
+    bottom: max(7%, var(--bottom));
+    font-size: min(8.3vh, 12.2vw);
+  }
+  #play.welcome {
+    background-size: auto 100%;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  .wordmark {
+    top: clamp(15%, 36vh - 30vw, 22%);
+    font-size: min(13.7vw, 10.5vh);
+  }
+  .duo {
+    bottom: clamp(26%, 45vh - 27vw, 32%);
+    width: min(99vw, 72vh);
+  }
+  #play #start {
+    bottom: clamp(7%, 29vh - 31vw, 14.5%);
+    font-size: min(8.3vh, 12.8vw);
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 11/10) {
+  .wordmark {
+    font-size: 9.2vw;
+    top: 12.6%;
+  }
+  .duo {
+    width: 78vh;
+  }
+}
+
+/* A single visual cue. Neither music controls nor destination buttons compete
+   with a listening turn. Disabled decorations keep the illustrated scene intact. */
+#play[data-guided] :is(#chapters, .steps, .princess, .tower, #mic) {
+  display: none;
+}
+#play[data-guided] .bubble {
+  left: 50%;
+  max-width: calc(100% - 2 * (var(--side) + clamp(46px, 8.2vmin, 84px)) - 2vmin);
+}
+#play[data-guided] .bubble .icon {
+  color: #14727a;
+  opacity: 0.88;
+}
+#play[data-guided][data-turn='listen'] .bubble .icon {
+  animation: listening-cue 0.65s ease-in-out infinite alternate;
+}
+@keyframes listening-cue {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 1;
+    scale: 1.14;
+  }
+}
+#play[data-guided] button:not(.pickable, #done, #bubble),
+#play[data-guided]:not([data-turn='choose'], [data-turn='rest']) button {
+  pointer-events: none !important;
+  cursor: default;
+}
+#play[data-guided] :is(.glint, .twinkle-roof) {
+  display: none;
+}
+#play[data-guided] :is(.gem-float, .critter .toy, .music-pad, #dish, .duckling) {
+  animation: none;
+}
+#play[data-guided] #gems {
+  bottom: max(8%, var(--bottom));
+  gap: 8vmin;
+}
+#play[data-guided] .gem {
+  width: clamp(98px, min(33vw, 30vh), 380px);
+}
+#play[data-guided] .clearings {
+  width: min(95vw, 106vh);
+}
+#play[data-guided] .critter {
+  width: min(36vw, 37vh);
+}
+#play[data-guided] .pieces,
+#play[data-guided] .music-row {
+  width: min(86vw, 95vh);
+}
+#play[data-guided] .piece {
+  width: min(27vw, 22vh);
+}
+#play[data-guided] .music-pad {
+  width: min(31vw, 25vh);
+}
+#play[data-guided] .flock {
+  width: min(72vw, 99vh);
+}
+#play[data-guided] .duckling {
+  width: min(33vw, 25vh);
+}
+#play[data-guided][data-turn='listen'] .pickable {
+  filter: saturate(0.78) brightness(0.98);
+}
+#play[data-guided][data-turn='choose'] .pickable {
+  transition: filter 0.3s;
+}
+#play[data-guided][data-turn='choose'] .pickable.point-here {
+  filter: drop-shadow(0 0 0.7vmin #fff) drop-shadow(0 0 1vmin #ffd32b);
+}
+#play[data-guided] button.resting {
+  opacity: 0.42;
+  filter: grayscale(0.32);
+  transition: opacity 0.26s;
+}
+#play[data-guided] .clue:after {
+  display: none;
+}
+#play[data-guided] .point-here:after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -5%;
+  pointer-events: none;
+  border: clamp(3px, 0.56vmin, 7px) solid #ffffe8;
+  border-radius: 50%;
+  background: none;
+  box-shadow:
+    0 0 0.3vmin 0.3vmin #ffd358,
+    0 0 1.2vmin #eb9f36a0;
+  animation: guide-pulse 1.3s ease-in-out infinite;
+}
+#play[data-guided] :is(#go, #stop).point-here:after {
+  border-radius: 999px;
+  inset: -9% -4%;
+}
+#play[data-guided] #controls {
+  bottom: max(4%, var(--bottom));
+}
+#play[data-guided].settled :is(#gems, .pieces, .music-row, .flock, .clearings) {
+  visibility: hidden;
+}
+#play[data-guided].settled .bubble .icon {
+  display: none;
+}
+#play[data-guided].settled .bubble #phrase {
+  margin: 0;
+}
+#play[data-guided].settled ~ #nav {
+  visibility: hidden;
+}
+#play[data-guided] #done {
+  font-size: clamp(30px, min(7vh, 10vw), 74px);
+}
+@media (max-aspect-ratio: 7/10) {
+  #play[data-guided] #gems {
+    bottom: 12%;
+  }
+  #play[data-guided] .gem {
+    width: 35vw;
+  }
+  #play[data-guided] .critter {
+    width: 39vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #play[data-guided] :is(.point-here:after, .bubble .icon) {
+    animation: none !important;
+  }
+}
+
+.parent-modes {
+  padding: 4px 14px 13px;
+  border-radius: 20px;
+  background: #e5f5ed;
+  color: #185f5b;
+  margin-bottom: 12px;
+}
+#switch-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  color: #006660;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+#switch-mode .icon {
+  width: 0.9em;
+  height: 0.9em;
+}
+dialog .parent-modes .guide {
+  margin: 0 0 9px;
+  color: #416764;
+}
+.round-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.round-choice span {
+  flex: none;
+}
+.round-choice select {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 9px;
+  border-radius: 12px;
+  border: 1px solid #a7d9cd;
+  color: #195e5b;
+  background: #fff;
+  font:
+    500 15px system-ui,
+    sans-serif;
+}
+
+.start-art {
+  position: absolute;
+  inset: 0;
+}
+#play.welcome ~ #notice,
+#play[data-guided] ~ #notice {
+  bottom: auto;
+  font-size: clamp(12px, 1.9vmin, 17px);
+  top: calc(var(--top) + clamp(46px, 8.2vmin, 84px) + 9px);
+  left: var(--side);
+  transform: none;
+  padding: 0.52em 0.86em;
+}
+#play.welcome ~ #notice {
+  top: calc(var(--top) + clamp(44px, 6.8vmin, 66px) + 9px);
+  left: auto;
+  right: var(--side);
+}
+#play .tap-hint {
+  position: absolute;
+  top: 47%;
+  left: 58%;
+  width: clamp(37px, 8.5vmin, 86px);
+  z-index: 10;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 1px #5c36575c) drop-shadow(0 0 3px #fffd);
+  transform-origin: 34% 28%;
+  transform: rotate(-24deg);
+  animation: demo-tap 2.6s ease-in-out both;
+}
+#play .tap-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#play #start .tap-hint {
+  left: 23%;
+  top: 40%;
+}
+#play #done .tap-hint {
+  top: 28%;
+}
+#play :is(.spot, #night) .tap-hint {
+  left: 52%;
+}
+@keyframes demo-tap {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 11% 18%;
+  }
+  12%,
+  48%,
+  84% {
+    opacity: 1;
+    translate: 7% 12%;
+    scale: 1;
+  }
+  29%,
+  65% {
+    opacity: 1;
+    translate: -9% -9%;
+    scale: 0.84;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nav :is(#home, #parent).holding:after {
+    animation-duration: 1s !important;
+    animation-timing-function: steps(1, end);
+  }
+  #play .tap-hint {
+    animation: stationary-hint 3s both;
+    /* The global motion reset must not shorten the time a still cue is visible. */
+    animation-duration: 3s !important;
+  }
+}
+@keyframes stationary-hint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
+}
+/* Keep Go and Stop in distinct places. A second touch where the car
+   started cannot stop it. The child gets as long as they need. */
+#play.rescue[data-guided] #controls :is(#go, #stop) {
+  position: relative;
+  width: min(38vw, 41vmin, 440px);
+  left: -19vw;
+}
+#play.rescue[data-guided] #controls #stop {
+  left: 19vw;
+}
+
+/* Compose the 4:3 paintings around the characters. The matching bed overlay
+   inherits the same bounds as the illustration when the screen rotates. */
+@media (max-aspect-ratio: 1/1) {
+  #play.activity[data-guided] .scene-surface {
+    width: clamp(133%, 124vh, 174%);
+    height: 100%;
+  }
+  #play.grove[data-guided] .scene-surface,
+  #play.brook[data-guided] .scene-surface {
+    left: clamp(50%, 86vh - 56vw, 62%);
+  }
+  #play.bakery[data-guided] .scene-surface {
+    left: clamp(50%, 82vh - 54vw, 56%);
+  }
+  #play.concert[data-guided] .scene-surface {
+    width: min(143%, 132vh);
+    height: min(100%, 118vw);
+  }
+  #play.concert[data-guided] .illustration:after {
+    position: absolute;
+    content: '';
+    left: 0;
+    top: 99.95%;
+    width: 100%;
+    height: 70%;
+    background: inherit;
+    background-position: bottom;
+    background-size: 100% 220%;
+    transform: scaleY(-1);
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  #play.activity[data-guided] .scene-surface {
+    width: clamp(155%, 110vh, 178%);
+    top: clamp(3%, 24vh - 32vw, 10%);
+    height: clamp(68%, 144vw, 89%);
+  }
+  #play.grove[data-guided] .scene-surface {
+    left: 65%;
+  }
+  #play.bakery[data-guided] .scene-surface {
+    left: 57%;
+  }
+  #play.brook[data-guided] .scene-surface {
+    left: 62%;
+    top: clamp(3%, 13vh - 16vw, 6%);
+  }
+  #play.den[data-guided] .scene-surface {
+    width: clamp(161%, 111vh, 198%);
+    height: clamp(80%, 169vw, 92%);
+  }
+  #play.concert[data-guided] .scene-surface {
+    width: 140%;
+    height: clamp(55%, 116vw, 83%);
+    top: clamp(1.5%, 13vh - 19vw, 5%);
+  }
+  #play.concert[data-guided] .illustration:after {
+    height: 92%;
+    background-size: 100% 280%;
+  }
+}
+@media (min-aspect-ratio: 17/10) {
+  #play.activity[data-guided]::before {
+    content: '';
+    position: absolute;
+    inset: -8%;
+    background: var(--back) center / 100% 100% no-repeat;
+    filter: blur(18px);
+  }
+  #play.activity[data-guided] .scene-surface {
+    width: 162vh;
+    height: 116vh;
+  }
+  #play.activity[data-guided] .illustration {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+  }
+}

@@ -28,6 +28,12 @@ export function rescueScene(s: Session) {
       </span>
     </button>
     ${s.hud(`<button class="big" id="go" lang="en">${icon('play')}GO</button>@mic<button class="big" id="stop" lang="en">${icon('stop')}STOP</button>`)}`
+  if (s.guide) {
+    get('#mic').remove()
+    get('#jeep').setAttribute('disabled', '')
+    get('#chick').setAttribute('disabled', '')
+    get('#hug').setAttribute('disabled', '')
+  }
   const car = get('#jeep'),
     destination = get('#destination'),
     valley = get('#valley')
@@ -61,6 +67,21 @@ export function rescueScene(s: Session) {
     const w = moving ? 'stop' : 'go'
     const btn = moving ? stop : go
     s.phrase(moving ? '<b class="ink-red">Stop!</b>' : 'Go!')
+    if (s.guide) {
+      go.hidden = moving
+      stop.hidden = !moving
+      if (state.sound) count(w, 'heard')
+      s.guide.ask({
+        target: btn,
+        en: w,
+        zh: intro || w + '-zh',
+        word: w,
+        help: () => {
+          assisted = true
+        },
+      })
+      return
+    }
     if (shouldSpeak) {
       if (state.sound) count(w, 'heard')
       void instruction(w, intro || w + '-zh', w, () => {
@@ -124,6 +145,8 @@ export function rescueScene(s: Session) {
     }
   }
   function brake(auto = false) {
+    s.guide?.answer()
+    if (s.guide) stop.hidden = true
     resetHints()
     moving = false
     play.classList.remove('driving')
@@ -153,6 +176,7 @@ export function rescueScene(s: Session) {
   }
   s.command = (word, voice) => {
     if (busy || s.finished || (word !== 'go' && word !== 'stop')) return
+    s.guide?.answer()
     const btn = word === 'go' ? go : stop
     flash(btn, word === 'go' ? '#c3ff50' : '#ff6e62', 8)
     if (state.sound) count(word, 'heard')
@@ -169,6 +193,7 @@ export function rescueScene(s: Session) {
       return
     }
     moving = true
+    if (s.guide) go.hidden = true
     prompted = false
     wait = 0
     play.classList.add('driving')
@@ -211,7 +236,8 @@ export function rescueScene(s: Session) {
       if (distance >= 1) {
         wait += dt
         // Leave room for a slow spoken response and the device's local recognition delay.
-        if (wait > (active() ? 5.75 : 3.5)) brake(true)
+        // Guided play has one Stop button, with no time limit or automatic answer.
+        if (!s.guide && wait > (active() ? 5.75 : 3.5)) brake(true)
       }
     }
     current += (distance - current) * Math.min(dt * (busy ? 6 : 9), 1)

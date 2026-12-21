@@ -1,6 +1,9 @@
 import './posters.css'
 import { showIllustrations } from './illustrations'
 import './style.css'
+import './guided.css'
+import { Guide } from './guide'
+import { startScreen, holdButton, parentModes, bindMode } from './welcome'
 import { prepareOffline, showOffline } from './offline'
 import { mapScene } from './map'
 import { welcome } from './cues'
@@ -11,7 +14,7 @@ import { den } from './den'
 import { concert } from './concert'
 import { library, story, review } from './library'
 import { path, picnic } from './trail'
-import { guide, isLegacy, isPlace, type Route } from './catalog'
+import { guide, isLegacy, isPlace, rounds, type Route } from './catalog'
 import { nextChapter } from './store'
 import { magicScene } from './magic'
 import { rescueScene } from './rescue'
@@ -38,6 +41,7 @@ function notice(message: string) {
 }
 function soundButton() {
   const b = get('#sound', nav)
+  if (!b) return
   b.innerHTML = icon(state.sound ? 'sound' : 'mute')
   b.setAttribute('aria-label', state.sound ? '关闭声音' : '打开声音')
   b.setAttribute('aria-pressed', String(state.sound))
@@ -150,7 +154,7 @@ function parent() {
   ] as const
   panel(
     '家长小屋',
-    `${languagePanel()}<section class="settings">
+    `${parentModes(current.name === 'map')}${languagePanel()}<section class="settings">
   ${settings.map(([key, label, help]) => `<button class="pref" role="switch" data-key="${key}" aria-label="${label}" aria-checked="${state[key]}"><span>${label}<small>${help}</small></span><i></i></button>`).join('')}
   </section>
   <h3>放下屏幕一起玩</h3>
@@ -173,7 +177,7 @@ function parent() {
   ${journal()}
   <h3>一起玩过</h3>
   <div class="played"><span>${icon('paw')}救援 ${wins.rescue} 次</span><span>${icon('flake')}魔法 ${wins.magic} 次</span></div>
-  <p class="guide">点布布或露米玩救援和魔法，这两关可以用语音控制。其余五个地点可以点选、拖动或跟着做动作。已探索 ${discoveries.filter((d) => d !== 'helloThere').length} / 5 个新地点。地图左上角的指南针可以选一条主题路线，右上角的星星书可以读绘本、选关和复习。</p>
+  <p class="guide">在自由地图上，点布布或露米玩救援和魔法，这两关可以用语音控制。其余五个地点可以点选、拖动或跟着做动作。已探索 ${discoveries.filter((d) => d !== 'helloThere').length} / 5 个新地点。地图左上角的指南针可以选一条主题路线，右上角的星星书可以读绘本、选关和复习。</p>
   <table><thead><tr><th>单词</th><th>示范</th><th>点选</th><th>有提示</th><th>语音</th></tr></thead>
   <tbody>${words.map((w) => `<tr><th>${w}</th>${(['heard', 'tapped', 'helped', 'voice'] as const).map((k) => `<td>${counts[w][k] || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
   <p class="guide">点选记录提示前的触摸，有提示记录中文或画面提示后的触摸。次数只能反映互动，无法判断孩子是否掌握。幼儿发音可能漏识或误识。再玩时会优先练习需要帮助的颜色。</p>
@@ -182,6 +186,10 @@ function parent() {
   )
   if (import.meta.env.MODE !== 'portable') showOffline()
   const stopSample = bindFamily(get('dialog', overlay))
+  bindMode(get('dialog', overlay), () => {
+    if (location.hash === '#map') history.replaceState(null, '', location.pathname + location.search)
+    go(current.name === 'map' ? 'welcome' : 'map')
+  })
   for (const [key] of settings) {
     const b = get(`[data-key="${key}"]`, overlay)
     b.onclick = () => {
@@ -206,18 +214,20 @@ function parent() {
     get('#keep', overlay).onclick = parent
     get('#clear', overlay).onclick = () => {
       resetProgress()
-      go('map')
+      go(current.name === 'map' ? 'map' : 'welcome')
       notice('学习记录已清空')
     }
   }
 }
 const adventures = { grove, bakery, brook, den, concert, library, story, review, path, picnic }
-function go(name: Scene, chapter?: number, route?: Route) {
+function go(name: Scene, chapter?: number, route?: Route, slot?: number) {
+  const returning = !!current?.guide
   if (current) {
     current.leave()
     sound.chime()
   }
   current = new Session(name, go, chapter ?? (isPlace(name) ? nextChapter(name) : 0), route)
+  if (slot !== undefined) current.guide = new Guide(current, slot)
   if (isPlace(name)) {
     const id = guide[name][0]
     if (!state.progress.discoveries.includes(id)) {
@@ -232,6 +242,28 @@ function go(name: Scene, chapter?: number, route?: Route) {
   play.className = name
   if (import.meta.env.MODE !== 'portable') showIllustrations(name)
   for (const key of Object.keys(play.dataset)) delete play.dataset[key]
+  nav.className = ''
+  if (name === 'welcome') {
+    nav.className = 'welcome-nav'
+    nav.innerHTML = `<button id="parent" aria-label="长按一秒打开家长小屋">${icon('lock')}<span>家长</span><small>长按</small></button>`
+    holdButton(get('#parent', nav), parent, () => notice('按住 1 秒，松手进入'))
+    startScreen(current, (n) => go(rounds[n][0], rounds[n][1], undefined, n), returning)
+    return
+  }
+  if (current.guide) {
+    play.dataset.guided = 'true'
+    nav.className = 'guide-nav'
+    nav.innerHTML = `<button id="home" aria-label="长按一秒回到首页">${icon('home')}</button>`
+    holdButton(
+      get('#home', nav),
+      () => go('welcome'),
+      () => notice('按住 1 秒，松手回家'),
+    )
+    if (name === 'magic') magicScene(current)
+    else if (name === 'rescue') rescueScene(current)
+    else if (isPlace(name)) adventures[name](current)
+    return
+  }
   const map = name === 'map'
   nav.innerHTML = `${map ? '' : `<button class="round" id="home" aria-label="回家">${icon('home')}</button>`}<button class="round" id="sound"></button>${map ? `<button class="round" id="parent" aria-label="家长设置">${icon('settings')}</button>` : ''}`
   get('#sound', nav).onclick = toggleSound
@@ -264,7 +296,11 @@ document.addEventListener('click', sound.unlock, true)
 document.addEventListener('keydown', (e) => {
   sound.unlock()
   if (overlay.firstChild || e.repeat) return
-  if (e.key === 'Escape' && current.name !== 'map') {
+  if (current.guide) {
+    if (e.key === 'Escape') go('welcome')
+    return
+  }
+  if (e.key === 'Escape' && current.name !== 'map' && current.name !== 'welcome') {
     go('map')
     return
   }
@@ -279,6 +315,7 @@ document.addEventListener('keydown', (e) => {
 })
 function background() {
   current.background()
+  current.guide?.pause()
   voice.stopMic()
   sound.suspend()
   micAllowed = false
@@ -287,5 +324,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) background()
 })
 window.addEventListener('pagehide', background)
-go('map')
+go(location.hash === '#map' ? 'map' : 'welcome')
 if (import.meta.env.PROD && import.meta.env.MODE !== 'portable') prepareOffline()

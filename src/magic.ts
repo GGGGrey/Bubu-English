@@ -22,7 +22,8 @@ const highRoof = {
 }
 const name = (w: string) => w[0].toUpperCase() + w.slice(1)
 export function magicScene(s: Session) {
-  const seq = chooseColors()
+  const seq: Color[] =
+    s.guide && !state.progress.guidedPlays[0] ? ['blue', 'red', 'yellow'] : chooseColors()
   const wins = state.progress.wins.magic
   const gems: Color[] =
     wins % 3 === 0
@@ -43,7 +44,7 @@ export function magicScene(s: Session) {
     <i class="twinkle-roof"></i>
     </div>
     <div id="gems">${gems.map((c) => `<button class="gem" id="${c}" data-color="${c}" aria-label="${name(c)}" style="--hue:${colorHex[c]}">${crystal(c)}</button>`).join('')}</div>
-    ${s.hud('@mic')}`
+    ${s.hud(s.guide ? '' : '@mic')}`
   let held: Color | undefined
   let step = 0,
     busy = false,
@@ -78,6 +79,20 @@ export function magicScene(s: Session) {
     const c = target()
     question()
     if (state.sound) count(c, 'heard')
+    if (s.guide) {
+      s.guide.ask({
+        target: btn(c),
+        en: 'find-' + c,
+        zh: c + '-zh',
+        word: c,
+        help: () => {
+          helped = true
+          if (wins) question(true)
+        },
+        retry,
+      })
+      return
+    }
     void instruction(
       'find-' + c,
       c + '-zh',
@@ -134,6 +149,7 @@ export function magicScene(s: Session) {
   let dismissInvitation = () => {}
   function invitePainting() {
     const cancelPraise = s.complete('magic')
+    if (s.guide) return
     busy = false
     // The Chinese response, or a child replaying the English one, can run
     // past the sparkle animation. Leave space for the end of either voice.
@@ -181,6 +197,7 @@ export function magicScene(s: Session) {
   s.command = (word, voice) => {
     if (!seq.includes(word as Color) || busy || held) return
     const c = word as Color
+    s.guide?.answer()
     const el = btn(c)
     flash(get('.gem-float', el), colorHex[c], 12)
     if (state.sound) count(c, 'heard')
@@ -236,6 +253,7 @@ export function magicScene(s: Session) {
       if (busy || held || !e.isPrimary || e.button !== 0) return
       el.setPointerCapture(e.pointerId)
       held = c
+      s.guide?.beginDrag()
       // A slow drag is already a response. Stop the hint before it can give the answer away.
       if (s.finished) dismissInvitation()
       else clean()

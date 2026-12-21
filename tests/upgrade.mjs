@@ -1,13 +1,14 @@
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'node:http'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { extname, resolve, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { inspectSound } from './audible.mjs'
 // Use the real published release as a fixture, without storing an extra copy in the repo.
-if (!process.env.PREVIOUS_DIST) throw new Error('Set PREVIOUS_DIST to the published 2.0 site root')
+if (!process.env.PREVIOUS_DIST) throw new Error('Set PREVIOUS_DIST to the published 2.0 or 2.1.1 site root')
 const baseline = resolve(process.env.PREVIOUS_DIST)
+const tablet = existsSync(join(baseline, 'ipad.html'))
 const next = resolve(process.env.BUILD_DIR || 'dist')
 const prefix = '/Bubu-English/'
 let dir = baseline,
@@ -24,6 +25,8 @@ const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost')
   if (!url.pathname.startsWith(prefix)) return res.writeHead(404).end()
   const path = url.pathname.slice(prefix.length) || 'index.html'
+  // Simulate the iPad report with no audio downloads at all after switching versions.
+  if (tablet && dir === next && path.startsWith('audio/')) return res.writeHead(503).end()
   const root = path === 'sw.js' && !allowUpdate ? baseline : dir
   const src = join(root, path)
   if (!inputs.has(src)) return res.writeHead(404).end()
@@ -90,11 +93,15 @@ try {
       .split('\n')[0]
       .split(' = ')[1],
   ).version
-  await page.goto(host, { waitUntil: 'domcontentloaded' })
+  const openFamily = async () => {
+    if (await page.locator('#start').count()) await page.locator('#parent').click({ delay: 1150 })
+    else await page.tap('#parent')
+  }
+  await page.goto(host + (tablet ? 'ipad.html' : ''), { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => navigator.serviceWorker?.controller)
   await page.tap('#parent')
   await page.waitForSelector('#offline[data-ready=yes]')
-  assert.equal(await page.locator('#sample-scene').count(), 0)
+  assert.equal(await page.locator('#sample-scene').count(), tablet ? 1 : 0)
   const previous = await page.evaluate(async () => {
     const pref = JSON.parse(localStorage.getItem('bubu.family.v1') || '{}')
     pref.sound = true
@@ -112,7 +119,7 @@ try {
     await caches.open('different-app:cache')
     return (await caches.keys()).find((k) => k.startsWith('bubu-english:'))
   })
-  console.log('Installed v2.0', previous)
+  console.log('Installed', tablet ? 'v2.1.1' : 'v2.0', previous)
   const old = await context.newPage()
   await old.goto(host + 'play.html', { waitUntil: 'domcontentloaded' })
   await old.evaluate(async () => {
@@ -121,39 +128,43 @@ try {
     if (!(await caches.match('./art/dream.webp'))) throw Error('Old illustration cache missing')
   })
   dir = next
-  await page.goto(host + 'voice.html')
-  await page.tap('#parent')
+  await page.goto(host + (tablet ? 'kids.html' : 'voice.html#map'))
+  await openFamily()
   await page.waitForSelector('#sample-scene')
   assert.equal(await page.locator('[name=language]:checked').inputValue(), 'bilingual')
   await page.selectOption('#sample-scene', 'picnic')
   await page.tap('#sample')
-  await page.waitForFunction(() => window.order[0]?.id === 'talk-3-0')
-  assert((await page.evaluate(() => window.trackHashes)).includes(expectedAudio))
-  assert(got.some(([d, f, v]) => d === next && f === 'audio/talk-3-0.mp3' && v.startsWith('?v=')))
+  await page.waitForFunction((hash) => window.trackHashes.includes(hash), expectedAudio)
+  if (!tablet) {
+    await page.waitForFunction(() => window.order[0]?.id === 'talk-3-0')
+    assert(got.some(([d, f, v]) => d === next && f === 'audio/talk-3-0.mp3' && v.startsWith('?v=')))
+  }
   assert((await page.evaluate(() => caches.keys())).includes(previous))
-  console.log('A tab still controlled by v2.0 played the new standalone MP3.')
+  console.log('A tab controlled by the previous worker decoded the new recording.')
   await page.tap('#close')
-  // Simulate a missing old pack with a valid new edition on the server.
-  // The 2.0 tab must not play the wrong character from the middle of a new MP3.
-  const dropped = await old.evaluate(
-    async (name) => (await caches.open(name)).delete('./audio/river.data'),
-    previous,
-  )
-  assert(dropped, 'the v2.0 fixture did not cache the river pack')
-  // A request can reach the new worker while it is still copying the old cache.
-  await old.evaluate(() => {
-    navigator.serviceWorker.addEventListener(
-      'controllerchange',
-      () => {
-        window.legacy = fetch('./audio/talk1.data').then(async (response) => {
-          const data = await response.arrayBuffer()
-          const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
-          return { status: response.status, hash: btoa(String.fromCharCode(...hash)) }
-        })
-      },
-      { once: true },
+  if (!tablet) {
+    // Simulate a missing old pack with a valid new edition on the server.
+    // The 2.0 tab must not play the wrong character from the middle of a new MP3.
+    const dropped = await old.evaluate(
+      async (name) => (await caches.open(name)).delete('./audio/river.data'),
+      previous,
     )
-  })
+    assert(dropped, 'the v2.0 fixture did not cache the river pack')
+    // A request can reach the new worker while it is still copying the old cache.
+    await old.evaluate(() => {
+      navigator.serviceWorker.addEventListener(
+        'controllerchange',
+        () => {
+          window.legacy = fetch('./audio/talk1.data').then(async (response) => {
+            const data = await response.arrayBuffer()
+            const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
+            return { status: response.status, hash: btoa(String.fromCharCode(...hash)) }
+          })
+        },
+        { once: true },
+      )
+    })
+  }
   allowUpdate = true
   await page.evaluate(async () => {
     window.initialController = navigator.serviceWorker.controller
@@ -171,7 +182,7 @@ try {
       names.some((k) => k.endsWith(expected)),
     names.join(', '),
   )
-  await page.tap('#parent')
+  await openFamily()
   await page.waitForSelector('#offline[data-ready=yes]')
   const status = await page.evaluate(() => JSON.parse(localStorage.getItem('bubu.family.v1')))
   assert.deepEqual(status.progress.wins, { rescue: 4, magic: 2 })
@@ -180,43 +191,54 @@ try {
   assert.equal(status.progress.trails[0][1], 1)
   assert.equal(status.music, false)
   console.log('Migrated to', expected, 'language, sound and progress preserved')
-  const previousBytes = signature(readFileSync(join(baseline, 'audio/talk1.data')))
-  await old.waitForFunction(() => !!window.legacy)
-  assert.deepEqual(await old.evaluate(() => window.legacy), { status: 200, hash: previousBytes })
-  const testOldTab = await old.evaluate(async () => {
-    const checksum = async (res) =>
-      btoa(
-        String.fromCharCode(
-          ...new Uint8Array(await crypto.subtle.digest('SHA-256', await res.arrayBuffer())),
-        ),
-      )
-    return [
-      await checksum(await fetch('./audio/talk1.data')),
-      await checksum(await caches.match('./art/dream.webp')),
-    ]
-  })
-  assert.deepEqual(testOldTab, [previousBytes, signature(readFileSync(next + '/art/dream.webp'))])
-  console.log('v2.0 tab still received its own pack and verified HD illustration was reused.')
-  const skipped = await old.evaluate(async () => (await fetch('./audio/river.data')).status)
-  assert.equal(skipped, 409, 'unversioned requests from old tabs must not receive new byte ranges')
-  assert(
-    await old.evaluate(async () => !!(await caches.match('./audio/river.data'))),
-    'new pack should still be cached',
-  )
-  console.log('Missing legacy pack skipped without affecting its replacement.')
+  if (tablet) {
+    await page.waitForFunction(async () => !!(await caches.match('./ipad.html')))
+  } else {
+    const previousBytes = signature(readFileSync(join(baseline, 'audio/talk1.data')))
+    await old.waitForFunction(() => !!window.legacy)
+    assert.deepEqual(await old.evaluate(() => window.legacy), { status: 200, hash: previousBytes })
+    const testOldTab = await old.evaluate(async () => {
+      const checksum = async (res) =>
+        btoa(
+          String.fromCharCode(
+            ...new Uint8Array(await crypto.subtle.digest('SHA-256', await res.arrayBuffer())),
+          ),
+        )
+      return [
+        await checksum(await fetch('./audio/talk1.data')),
+        await checksum(await caches.match('./art/dream.webp')),
+      ]
+    })
+    assert.deepEqual(testOldTab, [previousBytes, signature(readFileSync(next + '/art/dream.webp'))])
+    console.log('v2.0 tab still received its own pack and verified HD illustration was reused.')
+    const skipped = await old.evaluate(async () => (await fetch('./audio/river.data')).status)
+    assert.equal(skipped, 409, 'unversioned requests from old tabs must not receive new byte ranges')
+    assert(
+      await old.evaluate(async () => !!(await caches.match('./audio/river.data'))),
+      'new pack should still be cached',
+    )
+    console.log('Missing legacy pack skipped without affecting its replacement.')
+  }
   await old.close()
   await context.setOffline(true)
-  for (const route of ['', 'play.html', 'voice.html']) {
+  const routes = tablet
+    ? ['?old-home', 'voice.html', 'ipad.html', 'kids.html']
+    : ['#map', 'play.html#map', 'voice.html#map']
+  for (const route of routes) {
     const res = await page.goto(host + route, { waitUntil: 'domcontentloaded' })
     assert(res.fromServiceWorker())
-    await page.tap('#parent')
+    if (tablet) {
+      await page.waitForSelector('#start')
+      assert.equal(await page.locator('#audio-sleep-1\\.mp3').count(), 1)
+    }
+    await openFamily()
     await page.selectOption('#sample-scene', 'picnic')
     await page.tap('#sample')
-    await page.waitForFunction(() => window.order[0]?.id === 'talk-3-0')
-    assert((await page.evaluate(() => window.trackHashes)).includes(expectedAudio))
+    if (!tablet) await page.waitForFunction(() => window.order[0]?.id === 'talk-3-0')
+    await page.waitForFunction((hash) => window.trackHashes.includes(hash), expectedAudio)
   }
   assert.deepEqual(errors, [])
-  console.log('New audio verified by hash online and offline at all 3 URLs')
+  console.log('New audio verified by hash online and offline at all', routes.length, 'URLs')
 } finally {
   await browser.close()
   server.close()

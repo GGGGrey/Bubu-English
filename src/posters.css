@@ -1,5 +1,7 @@
 /* The first frame of every story travels with the game, including transparent sprites. */
 :root {
+  --img-hello: url('./previews/hello.webp?inline');
+  --img-meadow: url('./previews/meadow.jpg?inline');
   --img-map: url('./previews/map.jpg?inline');
   --img-tall: url('./previews/tall.jpg?inline');
   --img-castle: url('./previews/castle.jpg?inline');

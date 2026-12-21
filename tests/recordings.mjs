@@ -61,7 +61,7 @@ try {
   const sample = (scene) => page.selectOption('#sample-scene', scene)
   const state = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('bubu.family.v1') || '{}').progress)
-  await page.goto(new URL('voice.html', base).href)
+  await page.goto(new URL('voice.html', base).href + '#map')
   await tap('#parent')
   await tap('[data-mode=bilingual]')
   const before = await state()

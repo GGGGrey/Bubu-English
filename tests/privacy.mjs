@@ -44,7 +44,7 @@ try {
     await tap('#parent-gate button')
   }
   const states = () => page.evaluate(() => window.tracks.map((t) => t.readyState))
-  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.goto(base + '#map', { waitUntil: 'networkidle' })
   await tap('#bubu')
   await tap('#mic')
   await tap('#without')

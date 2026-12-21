@@ -103,7 +103,9 @@ const animal = (id) => tag('data-animal', id)
 const book = (i) => tag('data-book', i)
 const tab = (i) => tag('data-tab', i)
 try {
-  await main.goto(new URL(process.env.ENTRY || 'play.html', root).href, { waitUntil: 'domcontentloaded' })
+  await main.goto(new URL(process.env.ENTRY || 'play.html', root).href + '#map', {
+    waitUntil: 'domcontentloaded',
+  })
   await shown('#shelf')
   if (!process.env.AUDIBLE) await tap('#sound')
   await snap('map')

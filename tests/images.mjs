@@ -73,7 +73,7 @@ try {
     }
     return route.continue()
   })
-  await slow.goto(root.href, { waitUntil: 'domcontentloaded' })
+  await slow.goto(root.href + '#map', { waitUntil: 'domcontentloaded' })
   await slow.waitForSelector('#magic')
   const [w, h] = await picture(slow, '.world', 'inline', 'phone-stalled')
   assert(w < h)
@@ -100,7 +100,7 @@ try {
     failed.push(new URL(route.request().url()).pathname.split('/').pop())
     return route.abort('failed')
   })
-  await blocked.goto(root.href)
+  await blocked.goto(root.href + '#map')
   await picture(blocked, '.world', 'inline')
   await blocked.tap('#magic')
   await picture(blocked, '.castle-art', 'inline', 'magic-portrait')
@@ -157,7 +157,7 @@ try {
     }
   })
   const alternate = new URL('lite.html', root).href
-  await lite.goto(alternate)
+  await lite.goto(alternate + '#map')
   await picture(lite, '.world', 'inline')
   await lite.context().setOffline(true)
   await lite.tap('#magic')

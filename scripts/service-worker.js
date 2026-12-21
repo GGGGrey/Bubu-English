@@ -8,6 +8,8 @@ const pictures = release.optional.filter((name) => name.endsWith('.webp')).map(r
 const resources = new Set([...core, ...release.optional.map(resolve)])
 const index = resolve('index.html')
 const tablet = resolve('ipad.html')
+const newTablet = resolve('kids.html')
+const tabletPaths = new Set([tablet, newTablet].map((url) => new URL(url).pathname))
 const tabletCore = [tablet, ...core.filter((path) => !path.startsWith(resolve('audio/')))]
 const clips = new Map(
   Object.entries(release.clips).map(([name, [pack, start, end, version]]) => [
@@ -138,8 +140,13 @@ async function inventory(cache) {
 function tell(status) {
   for (const client of observers) client.postMessage(status)
 }
-async function prepare(cache, fromTablet) {
-  if (mode === 'core' && fromTablet && !(await cache.match(tablet))) await download(cache, tablet)
+async function prepare(cache, tabletSource) {
+  if (mode === 'core' && tabletSource && !(await cache.match(tablet))) {
+    // Reuse the actual URL just opened, even when an older ipad.html is still
+    // in the HTTP cache. Reject mismatched bytes and request a fresh copy.
+    if (!(await download(cache, tablet, tabletSource)))
+      await download(cache, tablet, tablet + '?v=' + release.version)
+  }
   const { missing, status } = await inventory(cache)
   tell(status)
   let failures = 0
@@ -161,7 +168,7 @@ async function handle(client, request) {
     client.postMessage((await inventory(cache)).status)
     return
   }
-  const fromTablet = request === 'core' && new URL(client.url).pathname === new URL(tablet).pathname
+  const fromTablet = request === 'core' && tabletPaths.has(new URL(client.url).pathname)
   // A tab left open on the old homepage can start a regular install during
   // controllerchange. Also finish the tablet installation in that case.
   if (task && fromTablet) {
@@ -174,7 +181,9 @@ async function handle(client, request) {
   observers.add(client)
   if (!task) {
     mode = request
-    task = prepare(cache, fromTablet).finally(async () => {
+    const source =
+      fromTablet && (new URL(client.url).pathname === new URL(newTablet).pathname ? newTablet : tablet)
+    task = prepare(cache, source).finally(async () => {
       mode = ''
       try {
         tell((await inventory(cache)).status)
@@ -214,13 +223,19 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || request.headers.has('range')) return
   const url = new URL(request.url)
   if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return
-  if (request.mode === 'navigate') url.search = ''
+  // Some WebKit and Chromium navigation requests carry the fragment. The
+  // in-page scene switch (#map) shares the same offline document.
+  if (request.mode === 'navigate') {
+    url.search = ''
+    url.hash = ''
+  }
   const clip = clips.get(url.href)
   if (clip) {
     event.respondWith(spokenClip(request, clip))
     return
   }
-  const path = shortcuts.has(url.href) ? index : canonical.get(url.href) || url.href
+  const path =
+    url.href === newTablet ? tablet : shortcuts.has(url.href) ? index : canonical.get(url.href) || url.href
   if (!resources.has(path)) return
   event.respondWith(
     (async () => {

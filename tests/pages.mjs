@@ -22,7 +22,7 @@ try {
   page.on('response', (r) => {
     if (r.status() >= 400) errors.push([r.status(), r.url()])
   })
-  await page.goto(target.href, { waitUntil: 'networkidle' })
+  await page.goto(target.href + '#map', { waitUntil: 'networkidle' })
   await page.waitForSelector('#bubu')
   await page.waitForFunction(() => navigator.serviceWorker?.controller)
   // Activation makes the illustrated document available immediately. The worker
@@ -87,7 +87,7 @@ try {
     'offline assets verified. No speech model at launch.',
   )
   await context.setOffline(true)
-  await page.goto(target.href + '?from=ipad', { waitUntil: 'domcontentloaded' })
+  await page.goto(target.href + '?from=ipad#map', { waitUntil: 'domcontentloaded' })
   await page.tap('#lumi')
   await page.waitForSelector('#blue')
   const sound = await page.evaluate(async () => {
@@ -105,7 +105,7 @@ try {
   await page.tap('#bubu')
   await page.tap('#go')
   await page.waitForSelector('#play.driving')
-  await page.goto(target.href + 'play.html', { waitUntil: 'domcontentloaded' })
+  await page.goto(target.href + 'play.html#map', { waitUntil: 'domcontentloaded' })
   await page.tap('#shelf')
   await page.tap('[data-book="0"]')
   await page.waitForSelector('#spread')

@@ -11,10 +11,10 @@ for (const alias of aliases) copyFileSync('dist/index.html', 'dist/' + alias)
 const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'))
 manifest.start_url = './ipad.html'
 writeFileSync('dist/ipad.webmanifest', JSON.stringify(manifest, null, 2) + '\n')
-// Render the built-in map as the document arrives. The first scene replaces
+// Render the built-in welcome as the document arrives. The first scene replaces
 // this panel after the final voice, even on devices without a service worker.
-const splash = `<main id="play" class="map">
-  <div class="world" aria-hidden="true"></div>
+const splash = `<main id="play" class="welcome">
+  <div class="duo" aria-hidden="true"></div>
   <div id="voice-loading" role="status" style="position:absolute;left:50%;bottom:max(6%,var(--bottom));transform:translateX(-50%);width:min(340px,88vw);padding:16px 26px;text-align:center;border:3px solid white;border-radius:28px;background:#fff8e9;color:#186569;font-size:clamp(16px,2.6vmin,21px);box-shadow:0 4px 0 #e8bb8f,0 9px 24px #42277455">
     正在准备布布和露米的声音
     <progress aria-label="角色配音加载进度" max="${Object.keys(hashes).length}" value="0" style="display:block;width:100%;height:16px;margin:8px auto 0;accent-color:#078b8a"></progress>
@@ -37,12 +37,16 @@ const tablet = readFileSync('dist/index.html', 'utf8')
   .replace('<main id="play"></main>', () => splash)
   .replace('</body>', () => inlineRecordings() + '</body>')
 writeFileSync('dist/ipad.html', tablet)
+// Existing iPad shortcuts are cached by 2.1.1. The new path can reach this
+// version immediately and still starts the same game with the same progress.
+copyFileSync('dist/ipad.html', 'dist/kids.html')
 const files = readdirSync('dist', { recursive: true })
   .map((f) => f.replaceAll('\\', '/'))
   .filter(
     (f) =>
       /\.(mp3|webp|png|css|js|woff2|webmanifest|html|data|wasm|json)$/.test(f) &&
       f !== 'sw.js' &&
+      f !== 'kids.html' &&
       !(f.startsWith('audio/') && expanded.has(f.slice(6))) &&
       !aliases.includes(f),
   )

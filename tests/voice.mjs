@@ -58,7 +58,7 @@ try {
     if (r.status() >= 400 || r.url().includes('.wasm')) console.log('response', r.status(), r.url())
   })
   const base = process.env.BASE_URL || 'http://localhost:3000'
-  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.goto(base + '#map', { waitUntil: 'networkidle' })
   const requests = []
   page.on('request', (r) => requests.push([r.method(), r.url()]))
   await page.tap('#' + game)

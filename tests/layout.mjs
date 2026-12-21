@@ -21,7 +21,7 @@ await page.route('**/*', (route) =>
   route.request().resourceType() === 'document' ? route.continue() : route.abort(),
 )
 try {
-  await page.goto(new URL('play.html', base).href)
+  await page.goto(new URL('play.html', base).href + '#map')
   await page.waitForSelector('#journey')
   await page.evaluate(() => document.fonts.ready)
   await page.click('#sound')

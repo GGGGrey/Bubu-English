@@ -6,6 +6,7 @@ const ready = new Set<string>()
 const loading = new Map<string, AbortController>()
 let scene: Scene | undefined
 const layers = {
+  welcome: ['hello', 'meadow'],
   grove: ['grove', 'friends', 'extra'],
   bakery: ['bakery', 'friends', 'extra'],
   den: ['den', 'things'],

@@ -35,6 +35,8 @@ try {
     // Hit the screen directly to avoid WebKit's long actionability wait on floating artwork.
     const target = page.locator(s)
     await target.waitFor({ state: 'visible' })
+    // Family controls can sit below the fold of the scrollable parent panel.
+    if (await target.evaluate((el) => !!el.closest('dialog .scroll'))) await target.scrollIntoViewIfNeeded()
     const { x, y, width, height } = await target.boundingBox()
     await page.touchscreen.tap(x + width / 2, y + height / 2)
     await page.waitForTimeout(140)
@@ -70,7 +72,7 @@ try {
   const shot = async (name) => {
     if (shots) await page.screenshot({ path: join(shots, name + '.jpg'), quality: 91 })
   }
-  await page.goto(base, { waitUntil: 'networkidle' })
+  await page.goto(base + '#map', { waitUntil: 'networkidle' })
   await tap('#parent')
   assert.equal(await page.locator('input[name="language"]:checked').inputValue(), 'adaptive')
   await tap('#sample')

@@ -1,11 +1,13 @@
 {
   "name": "bubu-english",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/portable.mjs --lite && node scripts/offline.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/portable.mjs --lite && node scripts/offline.mjs && npm run check:audio",
+    "check:audio": "node scripts/check-audio.mjs",
+    "test:guided": "node tests/guided.mjs",
     "start": "node server.mjs",
     "portable": "node scripts/portable.mjs",
     "test:privacy": "node tests/privacy.mjs",

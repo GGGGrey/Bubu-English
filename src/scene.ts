@@ -6,6 +6,7 @@ import { stopMic } from './voice'
 import { save, state, win } from './store'
 import { trips, type Route } from './catalog'
 import type { Scene, Level, Word } from './store'
+import type { Guide } from './guide'
 
 export const play = document.querySelector<HTMLElement>('#play')!
 export const get = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = play) =>
@@ -28,6 +29,7 @@ export function flash(el: Element, color = '', n = 16, kind = 'star') {
 export class Session {
   private timers = new Set<number>()
   private frameId = 0
+  guide?: Guide
   alive = true
   finished = false
   command: (word: Word, voice: boolean) => void = () => {}
@@ -79,7 +81,7 @@ export class Session {
   }
   // Let a reaction finish and leave a short breath before the next automatic cue.
   // Time out on a stalled download, so a missing sound never traps the player.
-  afterSpeech(audio: Promise<boolean>, minimum: number, next: () => void) {
+  afterSpeech(audio: Promise<boolean>, minimum: number, next: () => void, timeout = 3800) {
     const start = performance.now()
     let done = false
     const run = () => {
@@ -87,7 +89,7 @@ export class Session {
       done = true
       next()
     }
-    let cancel = this.after(Math.max(minimum, 3800), run)
+    let cancel = this.after(Math.max(minimum, timeout), run)
     void audio.then((heard) => {
       if (done || !this.alive || this.finished) return
       cancel()
@@ -119,6 +121,7 @@ export class Session {
   }
   leave() {
     this.alive = false
+    this.guide?.dispose()
     this.clear()
   }
   hud(extra: string) {
@@ -137,6 +140,15 @@ export class Session {
     this.clear()
     win(level)
     this.recordStop()
+    if (this.guide) {
+      const magic = level === 'magic'
+      this.guide.finish(
+        magic ? 'Beautiful!' : 'We did it!',
+        magic ? 'beautiful' : 'saved',
+        magic ? 'castle-zh' : 'saved-zh',
+      )
+      return
+    }
     const magic = level === 'magic'
     const next = magic ? 'rescue' : 'magic'
     this.phrase(magic ? 'Beautiful!' : 'We did it!')

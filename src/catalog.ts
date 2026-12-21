@@ -155,3 +155,18 @@ export const trips: Trip[] = [
   },
 ]
 export type Route = { trip: number; step: number }
+
+// Short rounds for the one-button start. Full adventures, conversations,
+// books and the optional microphone stay available through the map.
+export const rounds = [
+  ['magic', 0, '冰雪魔法', '找颜色'],
+  ['rescue', 0, '小狗救援', '出发和停车'],
+  ['grove', 0, '森林朋友', '找小动物'],
+  ['bakery', 0, '水果沙拉', '把水果放进碗里'],
+  ['brook', 0, '小鸭上船', '数到三'],
+  ['concert', 0, '小小乐队', '听听乐器'],
+  ['den', 0, '和布布击掌', '认识五官和小爪子'],
+  ['bakery', 1, '粉红奶昔', '加水果和牛奶'],
+  ['den', 1, '洗漱时间', '照顾布布'],
+  ['den', 2, '晚安布布', '找睡前用品'],
+] as const

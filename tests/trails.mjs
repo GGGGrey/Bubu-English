@@ -69,7 +69,9 @@ const statement = async (id) => {
 const cue = (k) =>
   page.waitForFunction((v) => document.querySelector('#phrase')?.innerText === v, lines[k][0])
 try {
-  await page.goto(new URL(process.env.ENTRY || 'play.html', base).href, { waitUntil: 'domcontentloaded' })
+  await page.goto(new URL(process.env.ENTRY || 'play.html', base).href + '#map', {
+    waitUntil: 'domcontentloaded',
+  })
   await tap('#sound')
   await tap('#journey')
   await visible(topic(0) + '[aria-pressed=true]')

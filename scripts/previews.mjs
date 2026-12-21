@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 mkdirSync('src/previews', { recursive: true })
 for (const [name, size, quality, format] of [
+  ['hello', 704, 66, 'webp'],
+  ['meadow', 558, 54, 'jpg'],
   ['map', 576, 38, 'jpg'],
   ['tall', 576, 38, 'jpg'],
   ['castle', 448, 36, 'jpg'],

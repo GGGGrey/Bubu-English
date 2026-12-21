@@ -66,7 +66,7 @@ const tap = async (s, beginListening = false) => {
 }
 try {
   await inspectSound(page)
-  await page.goto(new URL('play.html', base).href, { waitUntil: 'domcontentloaded' })
+  await page.goto(new URL('play.html', base).href + '#map', { waitUntil: 'domcontentloaded' })
   const assets = new URL('../public/audio/', import.meta.url)
   const files = readdirSync(assets).filter((file) => file.endsWith('.mp3') || file.endsWith('.data'))
   const hashes = Object.fromEntries(

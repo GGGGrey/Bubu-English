@@ -86,8 +86,12 @@ async function listen(page, name) {
   assert.equal(playback.at(-1).name, name)
   console.log(name, 'master peak', playback.at(-1).peak.toFixed(3))
 }
+async function openParent(page) {
+  if (await page.locator('#start').count()) await page.locator('#parent').click({ delay: 1150 })
+  else await page.tap('#parent')
+}
 async function samples(page) {
-  await page.tap('#parent')
+  await openParent(page)
   // Keep the settings chime completely outside the meter window.
   await page.evaluate(() => window.measuring)
   await page.waitForTimeout(500)
@@ -118,6 +122,55 @@ async function scenes(page) {
   }
 }
 try {
+  // Use the actual child link with the microphone, music, worker and all remote
+  // media out of the equation. Confirm character audio in multiple new rounds.
+  {
+    const page = await browser.newPage({ ...tablet, serviceWorkers: 'block' })
+    await watch(page)
+    try {
+      const requests = []
+      await page.route('**/audio/**', (route) => {
+        requests.push(route.request().url())
+        return route.abort()
+      })
+      await page.goto(new URL('kids.html', root).href)
+      await page.context().setOffline(true)
+      for (const [round, name] of [
+        [0, 'find-blue'],
+        [1, 'go'],
+        [3, 'q-apple'],
+        [9, 'q-book'],
+      ]) {
+        if (round) {
+          await openParent(page)
+          await page.selectOption('#round-choice', String(round))
+          if (round === 3) await page.tap('[data-mode=adaptive]')
+          if (round === 9) await page.tap('[data-mode=bilingual]')
+          await page.tap('#close')
+        }
+        await page.tap('#start')
+        await listen(page, name)
+        if (round === 3 || round === 9) {
+          await listen(page, name + '-zh')
+          const [first, second] = await page.evaluate(() => window.spoken.slice(-2))
+          const gap = second.time - first.end
+          if (round === 3) assert(gap > 2, 'Adaptive Chinese should wait for a response')
+          else {
+            assert(gap >= 0.18 && gap < 1.1, 'Bilingual prompts should stay together')
+            await page.waitForSelector('#play[data-turn=choose]')
+            assert(await page.evaluate(() => window.spoken.at(-1).name === 'q-book-zh'))
+          }
+          console.log('Guided', name, 'to Chinese gap', gap.toFixed(2), 's')
+        }
+        await page.locator('#home').click({ delay: 1150 })
+        await page.waitForSelector('#start')
+      }
+      assert.deepEqual(requests, [])
+      console.log('Guided rounds play embedded voices with no network')
+    } finally {
+      await page.close()
+    }
+  }
   for (const inline of [false, true]) {
     const page = await browser.newPage({ ...tablet, serviceWorkers: 'block' })
     await watch(page)
@@ -136,7 +189,7 @@ try {
       return route.continue()
     })
     try {
-      await page.goto(new URL(inline ? 'ipad.html' : 'voice.html', root).href)
+      await page.goto(new URL(inline ? 'ipad.html' : 'voice.html', root).href + '#map')
       if (inline) {
         await page.context().setOffline(true)
         assert.equal(await page.locator('script[id^="audio-"]').count(), Object.keys(hashes).length)
@@ -179,14 +232,14 @@ try {
     try {
       await page.route('**/audio/**', (route) => route.abort())
       await page.goto(new URL('voice.html', root).href)
-      await page.tap('#parent')
+      await openParent(page)
       await page.selectOption('#sample-scene', 'picnic')
       await page.tap('#sample')
       await page.waitForSelector('#sample-error a')
       assert.equal(await page.getAttribute('#tablet-voices', 'href'), './ipad.html')
       await page.tap('#sample-error a')
       await page.waitForURL(new URL('ipad.html', root).href)
-      await page.tap('#parent')
+      await openParent(page)
       assert.equal(await page.locator('#bundled-voices').count(), 1)
       await page.evaluate(() => window.measuring)
       await page.selectOption('#sample-scene', 'picnic')
@@ -203,7 +256,7 @@ try {
     await watch(page)
     try {
       await page.goto(new URL(entry, root).href, { waitUntil: 'domcontentloaded' })
-      await page.tap('#parent')
+      await openParent(page)
       await page.waitForSelector('#offline[data-ready="yes"], #offline[data-ready="hd"]', {
         timeout: 95000,
       })

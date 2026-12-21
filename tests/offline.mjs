@@ -79,7 +79,7 @@ async function snap(name) {
   await page.screenshot({ path: join(process.env.SHOTS, 'cache-' + name + '.jpg'), quality: 91 })
 }
 try {
-  await page.goto(target + 'play.html', { waitUntil: 'domcontentloaded' })
+  await page.goto(target + 'play.html#map', { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => navigator.serviceWorker?.controller)
   await page.tap('#parent')
   const failureTimer = setTimeout(() => unblock(), 22000)
@@ -113,10 +113,12 @@ try {
     'Stalled speech did not delay activation. Damaged pack rejected, then only missing files resumed.',
   )
   await action.tap()
+  const hdCount = readdirSync(join(dir, 'art')).filter((name) => name.endsWith('.webp')).length
   await page.waitForFunction(
-    () =>
-      document.querySelector('#offline p').textContent.includes('16 / 17') &&
+    (expected) =>
+      document.querySelector('#offline p').textContent.includes(expected) &&
       !document.querySelector('#offline button').hidden,
+    hdCount - 1 + ' / ' + hdCount,
   )
   assert(!(await cached('art/dream.webp')))
   assert(await cached('art/tall.webp'))
@@ -129,7 +131,7 @@ try {
   assert(!requests.some((path) => path.endsWith('.wasm') || path.startsWith('voice/')))
   await snap('hd')
   await context.setOffline(true)
-  await page.goto(target, { waitUntil: 'domcontentloaded' })
+  await page.goto(target + '#map', { waitUntil: 'domcontentloaded' })
   await page.setViewportSize({ width: 393, height: 677 })
   await page.waitForFunction(() =>
     getComputedStyle(document.querySelector('.world')).backgroundImage.includes('blob:'),
