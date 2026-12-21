@@ -50,7 +50,10 @@ const sounds = readdirSync('public/audio')
   })
   .join('\n')
 const icon = b64(readFileSync('public/art/icon192.png'), 'image/png')
-const title = readFileSync('public/licenses/Fredoka.txt', 'utf8').replaceAll('-->', '--&gt;')
+const title = ['Credits.txt', 'Fredoka.txt']
+  .map((file) => readFileSync('public/licenses/' + file, 'utf8'))
+  .join('\n')
+  .replaceAll('-->', '--&gt;')
 const html = readFileSync('index.html', 'utf8')
   .replace(/^\s*<link [^>]+>/gm, '')
   .replace(

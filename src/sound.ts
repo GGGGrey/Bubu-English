@@ -3,8 +3,8 @@ import tracks from './tracks.json'
 import type { Scene } from './store'
 
 let ctx: AudioContext | undefined
-let bus: GainNode, music: GainNode
-let line: AudioBufferSourceNode | undefined
+let bus: GainNode, accompaniment: GainNode, music: GainNode
+let line: { source: AudioBufferSourceNode; gain: GainNode } | undefined
 let seq = 0,
   playing = false,
   echoUntil = 0
@@ -17,8 +17,10 @@ export function unlock() {
     ctx = new AudioContext()
     bus = ctx.createGain()
     bus.connect(ctx.destination)
+    accompaniment = ctx.createGain()
+    accompaniment.connect(bus)
     music = ctx.createGain()
-    music.connect(bus)
+    music.connect(accompaniment)
     updateVolume()
     setInterval(playNote, 490)
     playNote()
@@ -41,16 +43,20 @@ export function suspend() {
 // One request per story pack. Keep the packed bytes intact, since decodeAudioData detaches its input.
 const offsets: Record<string, (string | number)[]> = tracks
 const packs = new Map<string, Promise<ArrayBuffer>>()
+declare const __AUDIO_HASHES__: Record<string, string>
 async function bytes(file: string) {
+  // Older service workers may still control the first visit after an update.
+  // A versioned URL prevents decoding a different recording at the same byte range.
+  const hash = __AUDIO_HASHES__[file]
   const url =
     import.meta.env.MODE === 'portable'
       ? document.getElementById('audio-' + file)!.textContent!
-      : './audio/' + file
+      : './audio/' + file + (hash ? '?v=' + encodeURIComponent(hash.slice(0, 12)) : '')
   // A stalled fetch must be retryable from the same speech bubble.
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), 12000)
   try {
-    const response = await fetch(url, { signal: controller.signal })
+    const response = await fetch(url, { signal: controller.signal, integrity: hash && 'sha256-' + hash })
     if (!response.ok || response.redirected || response.headers.get('content-type')?.includes('text/html'))
       throw Error('Audio unavailable')
     return await response.arrayBuffer()
@@ -100,14 +106,27 @@ export function preload(...clips: string[]) {
 export function speaking() {
   return playing || performance.now() < echoUntil
 }
+// Duck the notes already ringing as well as new ones, so a bright chime cannot mask
+// the initial consonant. Restore them gradually across short pauses in a sentence.
+function duck(voice: boolean) {
+  if (!ctx) return
+  const level = accompaniment.gain
+  level.cancelScheduledValues(ctx.currentTime)
+  level.setTargetAtTime(voice ? 0.36 : 1, ctx.currentTime, voice ? 0.014 : 0.22)
+}
 let interruptDelay: (() => void) | undefined
 export function silence() {
   ++seq
   interruptDelay?.()
   interruptDelay = undefined
   if (line) {
-    line.stop()
+    const { source, gain } = line
+    const now = source.context.currentTime
+    // A brief taper avoids a click on a tap in the middle of a vowel.
+    gain.gain.setTargetAtTime(0, now, 0.005)
+    source.stop(now + 0.026)
     line = undefined
+    duck(false)
     echoUntil = performance.now() + 160
   }
   playing = false
@@ -126,7 +145,7 @@ export async function say(...clips: (string | number)[]) {
     if (typeof item === 'number') {
       if (!spoken) continue
       // Do not briefly invite a reply in the middle of a bilingual line.
-      playing = item <= 400
+      playing = item <= 600
       await new Promise<void>((done) => {
         const timer = window.setTimeout(done, item)
         interruptDelay = () => {
@@ -144,16 +163,21 @@ export async function say(...clips: (string | number)[]) {
     if (!buf || document.hidden) continue
     const source = ctx.createBufferSource()
     source.buffer = buf
-    source.connect(bus)
-    line = source
+    const gain = ctx.createGain()
+    source.connect(gain).connect(bus)
+    line = { source, gain }
+    duck(true)
     playing = true
     spoken = true
     await new Promise<void>((done) => {
       source.onended = () => done()
       source.start()
     })
+    source.disconnect()
+    gain.disconnect()
     if (ticket !== seq) return false
     line = undefined
+    duck(false)
     playing = false
     echoUntil = performance.now() + 210
   }
@@ -166,7 +190,7 @@ function tone(
   delay = 0,
   type: OscillatorType = 'sine',
   to = hz,
-  dest = bus,
+  dest = accompaniment,
 ) {
   if (!ctx || !state.sound || document.hidden) return
   const t = ctx.currentTime + delay
@@ -200,7 +224,7 @@ function playNote() {
     n = tune[i]
   const base = scene === 'magic' ? 293.665 : scene === 'rescue' ? 246.94 : 261.626
   const f = base * 2 ** (n / 12),
-    v = speaking() ? 0.006 : 0.016
+    v = 0.015
   if (n !== -1) {
     tone(f, 1.6, v, 0, 'sine', f, music)
     tone(f * 2, 1, v * 0.3, 0.003, 'sine', f * 2, music)

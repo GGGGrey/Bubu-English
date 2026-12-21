@@ -1,6 +1,7 @@
 // Run against the built static site, including project-page prefixes such as /Bubu-English/.
 import { readdirSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
+import { createHash } from 'node:crypto'
 import { gameResource } from './resources.mjs'
 import assert from 'node:assert/strict'
 
@@ -109,15 +110,19 @@ try {
   await page.tap('[data-book="0"]')
   await page.waitForSelector('#spread')
   const [pack, from, to] = tracks['duck-1']
+  const hash = createHash('sha256')
+    .update(readFileSync(new URL('../public/audio/' + pack + '.data', import.meta.url)))
+    .digest('base64')
   const seconds = await page.evaluate(
-    async ([pack, from, to]) => {
+    async ([pack, from, to, hash]) => {
       const audio = new AudioContext()
-      const raw = await (await fetch('./audio/' + pack + '.data')).arrayBuffer()
+      const file = './audio/' + pack + '.data?v=' + encodeURIComponent(hash.slice(0, 12))
+      const raw = await (await fetch(file, { integrity: 'sha256-' + hash })).arrayBuffer()
       const clip = await audio.decodeAudioData(raw.slice(from, to))
       await audio.close()
       return clip.duration
     },
-    [pack, from, to],
+    [pack, from, to, hash],
   )
   assert(seconds > 0.65)
   await page.tap('#home')

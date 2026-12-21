@@ -77,6 +77,28 @@ export class Session {
       this.timers.delete(id)
     }
   }
+  // Let a reaction finish and leave a short breath before the next automatic cue.
+  // Time out on a stalled download, so a missing sound never traps the player.
+  afterSpeech(audio: Promise<boolean>, minimum: number, next: () => void) {
+    const start = performance.now()
+    let done = false
+    const run = () => {
+      if (done || !this.alive || this.finished) return
+      done = true
+      next()
+    }
+    let cancel = this.after(Math.max(minimum, 3800), run)
+    void audio.then((heard) => {
+      if (done || !this.alive || this.finished) return
+      cancel()
+      const remaining = minimum - (performance.now() - start)
+      cancel = this.after(Math.max(heard ? 155 : 0, remaining), run)
+    })
+    return () => {
+      done = true
+      cancel()
+    }
+  }
   loop(fn: (dt: number, t: number) => void) {
     let last = performance.now()
     const tick = (t: number) => {
@@ -126,7 +148,14 @@ export class Session {
     const cancelFeedback = this.after(350, () => {
       if (magic) this.prompt()
       else
-        void sound.say('thank', 'saved', ...(first || state.language === 'bilingual' ? ['saved-zh'] : []))
+        void sound.say(
+          'thank',
+          260,
+          'saved',
+          ...(state.language === 'bilingual' || (first && state.language === 'adaptive')
+            ? [320, 'saved-zh']
+            : []),
+        )
     })
     celebrate()
     const controls = get('#controls')

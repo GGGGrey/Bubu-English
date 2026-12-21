@@ -167,8 +167,8 @@ export class Activity {
     this.helped = true
     bounce(el)
     chime('pop')
-    if (name) void say(name)
-    this.cancelRetry = this.s.after(name ? 1380 : 380, () => this.repeat(true))
+    const retry = () => this.repeat(true)
+    this.cancelRetry = name ? this.s.afterSpeech(say(name), 1380, retry) : this.s.after(380, retry)
   }
   mark() {
     const stars = get('.steps')
@@ -189,25 +189,9 @@ export class Activity {
       return
     }
     this.s.phrase(line(spoken))
-    // Wait for the response and animation. A missing recording cannot stop the game.
     const generation = this.generation
-    let animationDone = false,
-      speechDone = false,
-      advanced = false
-    const advance = () => {
-      if (advanced || !this.s.alive || this.s.finished || generation !== this.generation) return
-      advanced = true
-      cancelFallback()
-      next()
-    }
-    const cancelFallback = this.s.after(Math.max(delay, 3500), advance)
-    this.s.after(delay, () => {
-      animationDone = true
-      if (speechDone) advance()
-    })
-    void say(spoken).then(() => {
-      speechDone = true
-      if (animationDone) advance()
+    this.s.afterSpeech(say(spoken), delay, () => {
+      if (generation === this.generation) next()
     })
   }
   finish(ending: string) {

@@ -165,6 +165,7 @@ try {
       }
     }
     await phase('done')
+    await statement('talk-' + n + '-bye')
     await snap('end' + n)
     assert.equal((await stats()).trails[n][3], 1)
     await tap('#next-trip')

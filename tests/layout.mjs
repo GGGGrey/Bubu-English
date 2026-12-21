@@ -166,6 +166,32 @@ try {
   await turn(1180, 820)
   await page.waitForSelector('#chosen .toy-apple')
   console.log('Touch after rotation in an activity, story, sticker album, trip and picnic OK')
+  await touch('#home')
+  await touch('#lumi')
+  for (const color of ['blue', 'red', 'yellow']) {
+    await page.waitForFunction(
+      (c) => document.querySelector('#phrase')?.textContent?.toLowerCase() === 'find ' + c + '!',
+      color,
+    )
+    await touch('#' + color)
+  }
+  await page.waitForSelector('#replay')
+  await touch('#yellow')
+  await page.waitForSelector('#play[data-paint=yellow]')
+  assert.equal(await page.textContent('#phrase'), 'Yellow like the sun!')
+  for (const size of sizes) {
+    const [w, h] = size.split('x').map(Number)
+    await turn(w, h)
+    const gap = await page.evaluate(() => {
+      const bounds = (s) => document.querySelector(s).getBoundingClientRect()
+      return Math.min(
+        bounds('#bubble').left - bounds('#home').right,
+        bounds('#sound').left - bounds('#bubble').right,
+      )
+    })
+    assert(gap >= 1, 'Yellow comparison must fit between controls at ' + size + ', gap ' + gap)
+  }
+  console.log('Longer color response fits between replay and navigation controls')
   assert.deepEqual(errors, [])
   console.log(total, 'placements checked after navigation and resize')
 } finally {

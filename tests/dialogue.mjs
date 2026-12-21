@@ -1,5 +1,6 @@
 import { chromium, webkit } from 'playwright'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { inspectSound } from './audible.mjs'
 const base = new URL(process.env.BASE_URL || 'http://localhost:3000/')
@@ -66,35 +67,71 @@ const tap = async (s, beginListening = false) => {
 try {
   await inspectSound(page)
   await page.goto(new URL('play.html', base).href, { waitUntil: 'domcontentloaded' })
-  const results = await page.evaluate(async (groups) => {
-    const decoder = new OfflineAudioContext(1, 1024, 24000)
-    let count = 0,
-      total = 0
-    const bad = []
-    for (const [name, parts] of Object.entries(groups)) {
-      const r = await fetch('./audio/' + name + '.data')
-      const data = await r.arrayBuffer()
-      if (data.byteLength !== parts.at(-1)[2]) bad.push(name + ' pack length')
-      for (const [key, start, end] of parts) {
-        const clip = await decoder.decodeAudioData(data.slice(start, end))
+  const assets = new URL('../public/audio/', import.meta.url)
+  const files = readdirSync(assets).filter((file) => file.endsWith('.mp3') || file.endsWith('.data'))
+  const hashes = Object.fromEntries(
+    files.map((file) => [
+      file,
+      createHash('sha256')
+        .update(readFileSync(new URL(file, assets)))
+        .digest('base64'),
+    ]),
+  )
+  const single = files.filter((file) => file.endsWith('.mp3')).length
+  const results = await page.evaluate(
+    async ({ groups, hashes }) => {
+      const decoder = new OfflineAudioContext(1, 1024, 24000)
+      let count = 0,
+        total = 0
+      const bad = []
+      async function inspect(key, bytes) {
+        const clip = await decoder.decodeAudioData(bytes)
         const channel = clip.getChannelData(0)
-        let power = 0
-        for (const sample of channel) power += sample * sample
-        if (clip.duration < 0.22 || !Number.isFinite(power) || power / channel.length < 0.00002)
-          bad.push(key)
+        let power = 0,
+          peak = 0,
+          edge = 0
+        const margin = Math.round(clip.sampleRate * 0.012)
+        for (let i = 0; i < channel.length; i++) {
+          const sample = channel[i]
+          power += sample * sample
+          peak = Math.max(peak, Math.abs(sample))
+          if (i < margin || i >= channel.length - margin) edge = Math.max(edge, Math.abs(sample))
+        }
+        // Detect clipped peaks, missing release or lead-in, and corrupt or silent MP3s.
+        if (
+          clip.duration < 0.22 ||
+          !Number.isFinite(power) ||
+          power / channel.length < 0.00002 ||
+          peak > 0.99 ||
+          edge > 0.05
+        )
+          bad.push({ key, power, peak, edge })
         total += clip.duration
         count++
       }
-    }
-    return { count, bad, total }
-  }, groups)
+      for (const [file, hash] of Object.entries(hashes)) {
+        const r = await fetch('./audio/' + file + '?v=' + encodeURIComponent(hash.slice(0, 12)), {
+          integrity: 'sha256-' + hash,
+        })
+        if (!r.ok) throw new Error('Missing ' + file)
+        const data = await r.arrayBuffer()
+        if (file.endsWith('.mp3')) {
+          await inspect(file, data)
+          continue
+        }
+        const parts = groups[file.slice(0, -5)]
+        if (data.byteLength !== parts.at(-1)[2]) bad.push(file + ' pack length')
+        for (const [key, start, end] of parts) await inspect(key, data.slice(start, end))
+      }
+      return { count, bad, total }
+    },
+    { groups, hashes },
+  )
   assert.deepEqual(results.bad, [])
-  assert.equal(results.count, Object.keys(offsets).length)
+  assert.equal(results.count, Object.keys(offsets).length + single)
   console.log(
     results.count,
-    'individual EN/ZH clips decoded with audible signal in',
-    Object.keys(groups).length,
-    'packs,',
+    'EN/ZH clips verified with hashes, decoded and checked for audible signal,',
     Math.round(results.total),
     'seconds',
   )
@@ -107,6 +144,10 @@ try {
   const gap = demo[4].time - demo[3].time - demo[3].length
   assert(gap > 2800 && gap < 4600)
   console.log('Question, model response, spoken invitation and reply with a', Math.round(gap), 'ms turn')
+  await tap('#chosen', true)
+  const repeated = await order('talk-3-0-0', 'talk-3-0-0-zh', 'talk-3-0-0-reply')
+  const space = repeated[2].time - repeated[1].time - repeated[1].length
+  assert(space > 3000 && space < 4600, 'replay should leave room to speak without a second invitation')
   await tap('#talk-next')
   await tap('[data-answer="1"]')
   await tap('#home')

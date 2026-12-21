@@ -5,7 +5,7 @@ import { narration } from './cues'
 import { celebrate } from './fx'
 import { showIllustrations } from './illustrations'
 import { get, on, play, flash, type Session } from './scene'
-import { chime, instrument, preload, say, silence } from './sound'
+import { chime, instrument, preload, silence } from './sound'
 import { state } from './store'
 import { hand } from './concert'
 
@@ -99,6 +99,7 @@ export function picnic(s: Session) {
     choice = 0
   let cancel = () => {}
   let phase: 'ask' | 'model' | 'echo' | 'reply' | 'done' = 'ask'
+  let invited = false
   const key = () => `talk-${n}-${part}`
   const answer = () => key() + '-' + choice
   const bilingual = state.language === 'bilingual'
@@ -139,7 +140,7 @@ export function picnic(s: Session) {
     void audio.then((heard) => {
       if (!s.alive || turn !== ticket) return
       cancel()
-      cancel = s.after(heard ? 220 : 1550, go)
+      cancel = s.after(heard ? 325 : 1550, go)
     })
   }
   function ask() {
@@ -171,7 +172,8 @@ export function picnic(s: Session) {
       }),
     )
     s.prompt()
-    preload(key() + '-0', key() + '-1', 'try-it', ...(paired ? ['try-it-zh'] : []))
+    preload(key() + '-0', key() + '-1')
+    if (!invited) preload('try-it', ...(paired ? ['try-it-zh'] : []))
   }
   function model() {
     phase = 'model'
@@ -185,7 +187,10 @@ export function picnic(s: Session) {
     show(answer(), paired)
     s.prompt = model
     const ticket = turn
-    const prompt = paired && part === 0 ? say('try-it', 180, 'try-it-zh') : say('try-it')
+    // Invite once, then let the dots and the quiet turn do the work.
+    // Replaying the model never repeats the spoken instruction over the child.
+    const prompt = invited ? Promise.resolve(true) : narration('try-it', 'try-it-zh', paired)
+    invited = true
     cancel = s.after(8100, reply)
     void prompt.then(() => {
       if (!s.alive || ticket !== turn) return
@@ -215,9 +220,9 @@ export function picnic(s: Session) {
     </div>`
     on('#talk-again', () => s.startStop(n, 3))
     on('#next-trip', () => s.navigate('path', next))
-    chime('win')
+    if (n !== 6) chime('win')
     celebrate()
-    const id = done ? 'trip-done' : 'end-echo'
+    const id = done && first && n !== 6 ? 'trip-done' : 'talk-' + n + '-bye'
     s.prompt = () => speak(id, paired)
     s.prompt()
   }

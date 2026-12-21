@@ -3,7 +3,7 @@ import { state } from './store'
 import { on, get, flash, play } from './scene'
 import type { Session } from './scene'
 import { guide, places } from './catalog'
-import { say } from './sound'
+import { welcome } from './cues'
 import { icon } from './art'
 
 function entry(level: 'magic' | 'rescue') {
@@ -48,7 +48,7 @@ export function mapScene(s: Session) {
   on('#helloThere', () => {
     const peek = get('.peek')
     flash(get('#helloThere'))
-    void say('helloThere', 'map-pick', ...(state.language === 'english' ? [] : ['map-pick-zh']))
+    void welcome()
     peek.textContent = 'Hello!'
     peek.classList.add('show')
     hide()

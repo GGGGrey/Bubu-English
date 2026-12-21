@@ -22,7 +22,8 @@ export async function inspectSound(page) {
     window.order = []
     Response.prototype.arrayBuffer = async function () {
       const data = await bytes.call(this)
-      if (this.url.includes('/audio/')) ids.set(data, this.url.split('/').pop().replace('.mp3', ''))
+      if (this.url.includes('/audio/'))
+        ids.set(data, new URL(this.url).pathname.split('/').pop().replace('.mp3', ''))
       return data
     }
     AudioContext.prototype.decodeAudioData = async function (data) {

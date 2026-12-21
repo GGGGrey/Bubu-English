@@ -177,7 +177,7 @@ export function story(s: Session) {
     void spoken.then((played) => {
       if (!s.alive || turn !== token) return
       cancel()
-      cancel = s.after(played ? 950 : 3200, advance)
+      cancel = s.after(played ? (book[0] === 'sleep' ? 1480 : 950) : 3200, advance)
     })
   }
   function draw() {

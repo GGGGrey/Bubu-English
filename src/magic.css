@@ -61,6 +61,9 @@
   left: 47%;
   font-size: clamp(25px, min(8.5vmin, 6.7vw), 86px);
 }
+.magic .bubble.comparison {
+  font-size: clamp(16px, min(5.8vmin, 5.2vw), 62px);
+}
 #gems {
   display: flex;
   align-items: flex-end;

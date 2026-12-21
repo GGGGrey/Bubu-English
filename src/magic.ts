@@ -1,4 +1,5 @@
 import { eyes } from './expressions'
+import { line } from './activity'
 import { icon, crystal, colorHex } from './art'
 import { chooseColors, count, state } from './store'
 import type { Color } from './store'
@@ -134,24 +135,42 @@ export function magicScene(s: Session) {
   function invitePainting() {
     const cancelPraise = s.complete('magic')
     busy = false
-    const cancelInvite = s.after(4300, () => {
+    // The Chinese response, or a child replaying the English one, can run
+    // past the sparkle animation. Leave space for the end of either voice.
+    let cancelInvite = s.after(4300, invite)
+    function invite() {
+      if (speaking()) {
+        cancelInvite = s.after(200, invite)
+        return
+      }
       s.phrase('Pick a color!')
       s.prompt = () => void narration('paint', 'paint-zh', !wins)
       on('#bubble', s.prompt)
       s.prompt()
       gems.forEach((c, i) => s.after(i * 160, () => bounce(btn(c))))
-    })
+    }
     dismissInvitation = () => {
       cancelPraise?.()
       cancelInvite()
     }
   }
+  const described = new Set<Color>()
+  const comparisons = { blue: 'talk-2-0-0-reply', red: 'talk-2-0-1-reply', yellow: 'paint-yellow' }
   function paint(c: Color) {
     dismissInvitation()
     busy = true
     chime('magic')
-    s.phrase(`<b class="ink-${c}">${name(c)}!</b>`)
-    s.prompt = () => void narration(c, 'make-' + c + '-zh')
+    // Give the first free choice a response in context. The same gem is then
+    // a repeatable, short sound. The bubble always replays what is on screen.
+    const comparison = !described.has(c)
+    const cue = comparisons[c]
+    described.add(c)
+    get('#bubble').classList.toggle('comparison', comparison)
+    const color = `<b class="ink-${c}">${name(c)}</b>`
+    s.phrase(comparison ? line(cue).replace(name(c), color) : color + '!')
+    s.prompt = comparison
+      ? () => void narration(cue, cue + '-zh', !wins)
+      : () => void narration(c, 'make-' + c + '-zh')
     on('#bubble', s.prompt)
     s.prompt()
     fly(c, true)
@@ -174,18 +193,17 @@ export function magicScene(s: Session) {
       chime('pop')
       count(target(), 'tries')
       helped = true
-      void say(c)
       s.phrase(`<b class="ink-${c}">${name(c)}!</b>`)
-      cancelRepeat = s.after(1000, () => ask(true))
+      cancelRepeat = s.afterSpeech(say(c), 1000, () => ask(true))
       return
     }
     busy = true
     count(c, voice ? 'voice' : helped ? 'helped' : 'tapped')
     chime('magic')
-    void say(c)
+    const reaction = say(c)
     s.phrase(`<b class="ink-${c}">${name(c)}!</b>`)
     fly(c)
-    s.after(1470, () => {
+    s.afterSpeech(reaction, 1470, () => {
       ++step
       if (step >= seq.length) {
         get('.castle-art').classList.add('shining')

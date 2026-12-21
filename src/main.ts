@@ -3,6 +3,7 @@ import { showIllustrations } from './illustrations'
 import './style.css'
 import { prepareOffline, showOffline } from './offline'
 import { mapScene } from './map'
+import { welcome } from './cues'
 import { bakery } from './bakery'
 import { grove } from './grove'
 import { brook } from './brook'
@@ -56,8 +57,7 @@ function toggleSound() {
   if (state.sound) {
     sound.chime()
     if (overlay.firstChild) return
-    if (current.name === 'map')
-      void sound.say('helloThere', 'map-pick', ...(state.language === 'english' ? [] : ['map-pick-zh']))
+    if (current.name === 'map') void welcome()
     else current.prompt()
   }
 }

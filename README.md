@@ -1,14 +1,14 @@
-# Bubu English · 布布奇妙世界 2.0
+# Bubu English · 布布奇妙世界 2.1
 
-**[▶ 开始玩](https://ggggrey.github.io/Bubu-English/play.html)**　·　[常用首页](https://ggggrey.github.io/Bubu-English/)　·　[单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)　·　[亲子陪玩卡 PDF](docs/Bubu-English-family.pdf)　·　[语音选择](#选择语音)　·　[离线使用](#离线使用)
+**[▶ 开始玩](https://ggggrey.github.io/Bubu-English/voice.html)**　·　[常用首页](https://ggggrey.github.io/Bubu-English/)　·　[单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)　·　[亲子陪玩卡 PDF](docs/Bubu-English-family.pdf)　·　[语音选择](#选择语音)　·　[离线使用](#离线使用)
 
 和布布、露米一起玩英语。适合刚接触英语、还不识字的小朋友和大人共玩。听声音、选图片、动动手都能继续。全程可以不开麦克风。
 
-<a href="https://ggggrey.github.io/Bubu-English/play.html"><img src="docs/bubu-home.jpg" width="720" alt="布布和露米站在七个可探索地点之间，地图左上角有指南针，右上角有星星书"></a>
+<a href="https://ggggrey.github.io/Bubu-English/voice.html"><img src="docs/bubu-home.jpg" width="720" alt="布布和露米站在七个可探索地点之间，地图左上角有指南针，右上角有星星书"></a>
 
 ## 第一次怎么玩
 
-1. 在 iPad 的 Safari 打开[游戏](https://ggggrey.github.io/Bubu-English/play.html)，建议横着拿。也支持手机竖屏。点一下画面后，浏览器才允许播放声音。
+1. 在 iPad 的 Safari 打开[游戏](https://ggggrey.github.io/Bubu-English/voice.html)，建议横着拿。也支持手机竖屏。点一下画面后，浏览器才允许播放声音。
 2. 点左上角的**指南针**，选下方数字 **4**，点 **Play!** 开始「美味下午茶」。先把水果放进碗里，再试着做一杯奶昔。如果只想点单，可以直接点第四站 **Talk!**。
 3. 听到 **What would you like?**，让孩子自己选苹果或香蕉。选了苹果，角色会示范 **An apple, please.**，等一等，再把苹果递给孩子。想再听一遍就点苹果。两个选项都可以，孩子也可以只用手指一指。
 4. 下次吃水果时再拿出苹果和香蕉。大人问 **Apple or banana?**，孩子选好后交换角色，让孩子来开小店。
@@ -38,11 +38,17 @@
 - **魔法**里点或拖宝石给城堡变色。点错会先听到所选的颜色，等一会儿有光圈提示。再玩时宝石换位置，优先练习之前用过提示的颜色。点亮三座塔后还可以自由配色。
 - **星星书**在右上角。Stories 里有三本五页绘本。点插画听名称，点句子重听，点三角形连续朗读。读到第三页会停下来等孩子做选择，下一页跟着变化。读完可以直接去玩对应活动。
 - **Play** 里可直接选择 15 个活动。**Stickers** 里可点读 26 张贴纸，点 Find! 复习三个词，优先复习用过提示或多试过几次的词。贴纸记录探索经历。
-- **齿轮**打开家长小屋。可以试听三种语音、调整背景音乐、查看主题和活动进度、准备离线资源。点「播放口令」可以放下屏幕，玩摸鼻子、模仿动作、数玩具、开小车、找颜色、拍手、送积木七种亲子游戏。
+- **齿轮**打开家长小屋。可以试听三个场景、切换语言模式、调整背景音乐、查看主题和活动进度、准备离线资源。点「播放口令」可以放下屏幕，玩摸鼻子、模仿动作、数玩具、开小车、找颜色、拍手、送积木七种亲子游戏。
 
 <img src="docs/little-ducks.jpg" width="47%" alt="三只小鸭已经上船，点船就能出发"> <img src="docs/sweet-dreams.jpg" width="47%" alt="绘本第三页，让孩子选择小猫或小熊陪布布入睡">
 
 ## 选择语音
+
+在地图右上角点齿轮。打开「角色语音」旁的菜单，选「找颜色」「野餐对话」或「睡前绘本」，再点「试听」。想比较语言模式，可以先选野餐，听听露米问 **What would you like?**，再听布布怎么点单。试听不会改变游戏进度。
+
+<img src="docs/voices.png" width="640" alt="家长小屋里的角色语音，已经选中野餐对话和英中双语，点右上角试听可听露米和布布点单">
+
+游戏使用提前生成的合成配音。找颜色时先留出动手的时间，睡前故事的中英文之间和换页前会多等一会儿。角色开口时，音乐和提示音会自动变轻。连续点图时，上一句会快速淡出。
 
 | 模式 | 适合什么时候用 | 孩子听到什么 |
 | --- | --- | --- |
@@ -52,15 +58,15 @@
 
 尝试过一次后，重试的等待会缩短。孩子动手或离开时，尚未说完的引导就会停止。麦克风在听的时候，按需模式会留出说话时间，双语模式会省略最后的重复。
 
-野餐桌的 **Talk!** 有 14 个情景问题，每个问题两种回答。选图后先听示范，听到 **Your turn!** 有约 3 秒可以跟说。角色按选图回应，不收音、不评判发音。月亮剧场的身体节拍会播放旋律和口令，无需摄像头。
+野餐桌的 **Talk!** 有 14 个情景问题，每个问题两种回答。选图后先听示范。每次对话只在第一次跟说时听到 **Your turn!**，后面看三个点，留约 3 秒给孩子开口。角色按选图回应，不收音、不评判发音。月亮剧场的身体节拍会播放旋律和口令，无需摄像头。
 
 ## 离线使用
 
 - iPad 上可在 Safari 里点「分享」→「添加到主屏幕」。**从以后要用的入口先联网打开一次**，浏览器和主屏幕版的存储可能相互独立。
 - 点齿轮，在「离线使用」里看到**可以离线玩了**，就能从同一入口离线用触摸玩、听配音和读故事。可再点**保存高清图**，整套约 6 MB。看到**配音和高清图已备好**后即可断网试开。浏览器可能在空间不足时清理缓存。
 - 如果提示内容未保存，联网后点**继续下载**。已校验的文件会保留。离线准备不包含麦克风识别模型。
-- 页面内嵌全部场景的预览图，进入场景才取高清图，解码成功后再替换。旧版若只显示蓝底，请关闭旧标签页，用 Safari 直接打开[新版入口](https://ggggrey.github.io/Bubu-English/play.html)。无需清空孩子的学习记录。
-- [单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)将预览图、配音和触摸游戏放进一个网页，约 7.8 MB。首次仍需连上 GitHub Pages。若整个域名无法访问，使用事先存好的离线版，或将完整包放到可访问的静态服务器。
+- 页面内嵌全部场景的预览图，进入场景才取高清图，解码成功后再替换。如果还听到旧版声音或只看到蓝底，请关闭旧标签页，用 Safari 直接打开[新版入口](https://ggggrey.github.io/Bubu-English/voice.html)。无需清空孩子的学习记录。
+- [单文件备用版](https://ggggrey.github.io/Bubu-English/lite.html)将预览图、配音和触摸游戏放进一个网页，约 9.2 MB。首次仍需连上 GitHub Pages。若整个域名无法访问，使用事先存好的离线版，或将完整包放到可访问的静态服务器。
 - **高清离线文件** `Bubu-English-offline.html` 可用现代桌面浏览器直接打开。单文件里的紫色喇叭负责重听，没有麦克风功能。部分手机文件预览器不运行 JavaScript，iPad 上建议通过 Safari 使用网页版。
 
 ## 隐私和本机记录
@@ -88,10 +94,11 @@ npm start
 
 使用已经构建好的完整包时，解压后运行 `node server.mjs` 即可，无需安装依赖。打开 [http://localhost:3000](http://localhost:3000)。服务监听所有网络接口，只提供 `dist/` 中列明的文件，端口可用 `PORT` 修改。普通局域网 HTTP 可用触摸，离线安装和麦克风需要受信任的 HTTPS 或本机 localhost。
 
-- `npm run dev` 启动开发服务。`npm run build` 生成 `dist/`，包含常用首页、`play.html`、`lite.html` 和离线资源清单。部署时保留所有子目录及同源资源。`.wasm` 使用 `application/wasm`，`.data` 使用 `application/octet-stream`。请勿直接双击 `dist/index.html`。
+- `npm run dev` 启动开发服务。`npm run build` 生成 `dist/`，包含常用首页、`voice.html`、`play.html`、`lite.html` 和离线资源清单。部署时保留所有子目录及同源资源。`.wasm` 使用 `application/wasm`，`.data` 使用 `application/octet-stream`。请勿直接双击 `dist/index.html`。
 - `npm run portable` 生成高清单文件。`npm run previews` 可用 ImageMagick 7 从场景更新内嵌的小图。日常构建无需安装图片工具。
 - `src/catalog.ts` 定义主题、绘本、词图和活动。`src/activity.ts` 管理重听、延时提示和反馈。`src/trail.ts` 处理路线和对话，`src/library.ts` 处理绘本和贴纸，`src/store.ts` 保存进度和安排复习。
-- `src/lines.json` 保存新台词，`src/tracks.json` 索引 `public/audio/*.data` 中的 508 段中英文配音。每段是可独立解码的 MP3。若自行录制替代素材，按台词键名提供 `<key>.mp3` 和 `<key>-zh.mp3`，运行 `node scripts/dialogue.mjs 录音目录` 重新打包。
+- `src/lines.json` 保存新台词，`src/tracks.json` 索引 `public/audio/*.data` 中的 524 段中英文配音，另有 43 个独立的 MP3。每段是可独立解码的 MP3。若自行录制替代素材，按台词键名提供 `<key>.mp3` 和 `<key>-zh.mp3`，运行 `node scripts/dialogue.mjs 录音目录` 重新打包。
+- 构建时会根据每份配音的内容生成版本号。页面按版本加载录音，离线缓存校验后才会保存。更新录音时要一并发布新网页、索引、音频和服务工作线程。新版本沿用原来的本机进度。
 - `src/illustrations.ts` 控制高清图替换，`src/offline.ts` 和 `scripts/service-worker.js` 负责离线进度与下载校验。第三方字体、模型及依赖许可见 `public/licenses/` 或 `dist/licenses/`。
 - GitHub 的 `main` 保存源码，`gh-pages` 只保存构建出的静态游戏。[Pages 设置](https://github.com/GGGGrey/Bubu-English/settings/pages) 使用 **Deploy from a branch → gh-pages → / (root)**。在 `main` 提交并推送后运行 `npm run deploy`，然后在 [Actions](https://github.com/GGGGrey/Bubu-English/actions) 查看结果。`node scripts/deploy.mjs --dry-run` 只检查已构建的目录。
 
@@ -105,6 +112,7 @@ npm run test:adventures
 npm run test:trails
 npm run test:dialogue
 npm run test:language
+npm run test:recordings
 npm run test:layout
 npm run test:images
 npm run test:pages
@@ -115,7 +123,8 @@ npm run portable
 npm run test:portable
 ```
 
-- `test:adventures` 逐关点按或拖动，检查绘本分支、收藏和进度。`AUDIBLE=1` 保留声音。`test:trails` 覆盖全部主题、28 个回答和中断后继续。`test:dialogue` 逐段解码新配音，检查跟说等待、自动朗读及后台暂停。`test:language` 检查配音顺序、三种模式和亲子口令。
+- `test:adventures` 逐关点按或拖动，检查绘本分支、收藏和进度。`AUDIBLE=1` 保留声音。`test:trails` 覆盖全部主题、28 个回答和中断后继续。`test:dialogue` 逐段解码新配音，检查跟说等待、自动朗读及后台暂停。`test:language` 检查配音顺序、三种模式和亲子口令。`test:recordings` 检查家长试听、分场景停顿、声音中断、进度和音频版本。
 - `test:layout` 检查横竖屏下各入口是否可见和可点。`test:images` 模拟只收到网页、插图损坏或传输停滞。`test:pages` 检查线上路径、安装和离线重开。`test:offline` 使用本机构建模拟资源损坏、补下载及高清离线游玩。
+- 如需检查从 2.0 迁移，把 `gh-pages` 上的 `bcadd6e8` 版本解压到单独的目录。用 `PREVIOUS_DIST=旧版站点目录 npm run test:upgrade` 验证两个版本同时打开、旧版缺少一组配音、学习记录保留和新版离线播放。
 - `test:privacy` 用浏览器模拟设备检查授权、拒绝和及时关麦。`test:voice` 将合成语音送入模拟麦克风测试实际模型。`test:portable` 在断网浏览器中仅提供单文件并检查音频和触摸。
 - 安装 Playwright WebKit 后可以加 `WEBKIT=1` 运行触摸、活动、对话、布局和离线等用例。`WEBKIT_PATH` 可指定引擎启动程序。浏览器模拟无法代替真实 iPad、儿童发音或具体网络环境测试。

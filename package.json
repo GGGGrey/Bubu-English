@@ -1,6 +1,6 @@
 {
   "name": "bubu-english",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,12 +12,14 @@
     "test:voice": "node tests/voice.mjs magic && node tests/voice.mjs rescue",
     "test:portable": "node tests/play.mjs --portable",
     "test": "node tests/play.mjs",
+    "test:recordings": "node tests/recordings.mjs",
     "test:language": "node tests/language.mjs",
     "test:adventures": "node tests/adventures.mjs",
     "test:trails": "node tests/trails.mjs",
     "test:dialogue": "node tests/dialogue.mjs",
     "test:layout": "node tests/layout.mjs",
     "test:offline": "node tests/offline.mjs",
+    "test:upgrade": "node tests/upgrade.mjs",
     "test:images": "node tests/images.mjs",
     "previews": "node scripts/previews.mjs",
     "test:pages": "node tests/pages.mjs",

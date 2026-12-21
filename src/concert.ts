@@ -46,18 +46,20 @@ export function concert(s: Session) {
       .map((n) => `<span>${toy(band[n])}</span>`)
       .join('')
     s.phrase(line('q-listen'))
-    void say('q-listen')
-    for (let i = 0; i <= a.index; i++) {
-      s.after(1200 + 720 * i, () => {
-        if (token !== turn || s.finished) return
-        playSound(band[sequence[i]])
-        get('.echo-row').children[i]?.classList.add('heard')
-      })
-    }
-    s.after(1250 + (a.index + 1) * 720, () => {
+    s.afterSpeech(say('q-listen'), 1200, () => {
       if (token !== turn || s.finished) return
-      a.ask('q-copy', 'w-' + target(), pad(target()), target())
-      s.prompt = demonstrate
+      for (let i = 0; i <= a.index; i++) {
+        s.after(720 * i, () => {
+          if (token !== turn || s.finished) return
+          playSound(band[sequence[i]])
+          get('.echo-row').children[i]?.classList.add('heard')
+        })
+      }
+      s.after(50 + (a.index + 1) * 720, () => {
+        if (token !== turn || s.finished) return
+        a.ask('q-copy', 'w-' + target(), pad(target()), target())
+        s.prompt = demonstrate
+      })
     })
   }
   function ask() {

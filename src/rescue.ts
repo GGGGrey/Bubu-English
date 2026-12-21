@@ -83,7 +83,8 @@ export function rescueScene(s: Session) {
     if (!leg) {
       chime('magic')
       s.phrase('Hello!')
-      void say('penguin')
+      const greeting = say('penguin')
+      preload('talk-2-1-0-reply', 'talk-2-1-1-reply')
       const chick = get('#chick')
       const a = center(chick),
         b = center(get('.rider'))
@@ -108,7 +109,7 @@ export function rescueScene(s: Session) {
         distance = 0
         wait = 0
       })
-      s.after(1640, () => {
+      s.afterSpeech(greeting, 1640, () => {
         busy = false
         prompt(true, first ? 'go-home-zh' : '')
       })
@@ -139,11 +140,13 @@ export function rescueScene(s: Session) {
       )
     chime('stop')
     if (auto && state.sound) count('stop', 'heard')
-    void say('stop')
+    const arrived = leg === 1 && !auto && distance >= 0.56
+    if (arrived) s.phrase('We stopped!')
+    const response = say(arrived ? 'talk-2-1-1-reply' : 'stop')
     if (distance >= 0.56) {
       busy = true
       distance = 1
-      s.after(900, pickup)
+      s.afterSpeech(response, 900, pickup)
     } else {
       cancelPrompt = s.after(1150, () => prompt(false))
     }
@@ -169,8 +172,8 @@ export function rescueScene(s: Session) {
     prompted = false
     wait = 0
     play.classList.add('driving')
-    s.phrase('Go!')
-    void say('go')
+    s.phrase(leg ? 'Off we go!' : 'Go!')
+    void say(leg ? 'talk-2-1-0-reply' : 'go')
     chime('go')
   }
   on('#go', () => s.command('go', false))
@@ -187,8 +190,10 @@ export function rescueScene(s: Session) {
   })
   s.prompt = () => {
     if (busy) return
-    if (moving && !prompted) void narration('go', 'go-zh')
-    else prompt()
+    if (moving && !prompted) {
+      const cue = leg ? 'talk-2-1-0-reply' : 'go'
+      void narration(cue, cue + '-zh')
+    } else prompt()
   }
   on('#bubble', () => s.prompt())
   // Keep the cabin in view while the car rolls forward. Camera follows the second leg.

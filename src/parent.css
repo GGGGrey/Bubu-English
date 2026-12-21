@@ -221,6 +221,40 @@ dialog .equation {
   min-height: 44px;
   gap: 6px;
 }
+.language .pref-head {
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.audition {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 6px;
+}
+#sample-scene {
+  -webkit-appearance: none;
+  appearance: none;
+  background:
+    linear-gradient(45deg, transparent 49%, #096f70 50%) right 16px center / 5px 5px no-repeat,
+    linear-gradient(135deg, #096f70 51%, transparent 52%) right 11px center / 5px 5px no-repeat,
+    #fff;
+  color: #19565e;
+  border: 1px solid #a6d8d1;
+  border-radius: 14px;
+  padding: 0 30px 0 10px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+#sample {
+  padding-inline: 10px;
+  border-radius: 14px;
+  background: #d9f6ee;
+}
+#sample[aria-pressed='true'] {
+  background: #ffe7dc;
+}
 .listen-to,
 .change {
   display: flex;

@@ -2,7 +2,7 @@ import { label } from './activity'
 import { icon } from './art'
 import { guide, places, chapters, reviewToys, trips } from './catalog'
 import { nextChapter } from './store'
-import { instruction } from './cues'
+import { instruction, pauseAfter } from './cues'
 import { get } from './scene'
 import { languages, save, state } from './store'
 import { chime, say, silence } from './sound'
@@ -14,7 +14,16 @@ const modes = {
 }
 export function languagePanel() {
   return `<section class="language">
-    <div class="pref-head"><strong>角色语音</strong><button id="sample" class="listen-to"></button></div>
+    <div class="pref-head"><strong>角色语音</strong>
+      <div class="audition">
+        <select id="sample-scene" aria-label="选择试听内容">
+          <option value="color">找颜色</option>
+          <option value="picnic">野餐对话</option>
+          <option value="bedtime">睡前绘本</option>
+        </select>
+        <button id="sample" class="listen-to"></button>
+      </div>
+    </div>
     <div class="modes" role="radiogroup" aria-label="角色语音" aria-describedby="language-desc">
       ${languages.map((lang) => `<label data-mode="${lang}"><input type="radio" name="language" value="${lang}" ${state.language === lang ? 'checked' : ''}/><span>${modes[lang][0]}</span></label>`).join('')}
     </div>
@@ -118,8 +127,24 @@ function playAlong(cues: string[]) {
   return say(...sequence)
 }
 
+// A short exchange or two pages, with the same voices and language order as play.
+// Previewing a scene mustn't move the child forward or turn on the microphone.
+function audition(scene: string) {
+  if (scene === 'color') return instruction('find-blue', 'blue-zh', 'blue', () => {})
+  const story = scene === 'bedtime'
+  const lines = story ? ['sleep-1', 'sleep-2'] : ['talk-3-0', 'talk-3-0-0', 'talk-3-0-0-reply']
+  const sequence: (string | number)[] = []
+  for (const en of lines) {
+    if (sequence.length) sequence.push(story ? 1050 : 380)
+    sequence.push(en)
+    if (state.language !== 'english') sequence.push(pauseAfter(en), en + '-zh')
+  }
+  return say(...sequence)
+}
+
 export function bindFamily(dialog: HTMLElement) {
   const sample = get<HTMLButtonElement>('#sample', dialog)
+  const scene = get<HTMLSelectElement>('#sample-scene', dialog)
   const play = get<HTMLButtonElement>('#play-along', dialog)
   const recent = state.progress.recent
   let selected =
@@ -140,15 +165,19 @@ export function bindFamily(dialog: HTMLElement) {
       button.setAttribute('aria-pressed', String(button === active))
       button.innerHTML =
         button === active
-          ? icon('stop') + '停止播放'
+          ? icon('stop') + (button === sample ? '停止' : '停止播放')
           : icon('sound') + (button === sample ? '试听' : '播放口令')
     }
     const item = activities[selected]
     get('#activity', dialog).textContent = item.title
     get('#activity-text', dialog).textContent = item.text
-    get('#language-desc', dialog).textContent = state.sound
-      ? modes[state.language][1]
-      : '游戏已静音。打开游戏声音后可以试听。'
+    const about = get('#language-desc', dialog)
+    if (!state.sound) about.textContent = '游戏已静音。打开游戏声音后可以试听。'
+    else if (scene.value !== 'color' && state.language === 'adaptive')
+      about.textContent = '第一次听对话或故事，英文后会跟一句中文。再玩就只听英文。'
+    else if (scene.value !== 'color' && state.language === 'bilingual')
+      about.textContent = '每句先说英文，停一下，再用中文讲一遍。'
+    else about.textContent = modes[state.language][1]
   }
   function stop() {
     ++ticket
@@ -163,7 +192,7 @@ export function bindFamily(dialog: HTMLElement) {
     const current = ticket
     active = button
     refresh()
-    if (button === sample) await instruction('find-blue', 'blue-zh', 'blue', () => {})
+    if (button === sample) await audition(scene.value)
     else await playAlong(activities[selected].cues)
     if (current === ticket) {
       active = undefined
@@ -180,6 +209,7 @@ export function bindFamily(dialog: HTMLElement) {
       chime('pop')
     }
   }
+  scene.onchange = stop
   sample.onclick = () => void listen(sample)
   play.onclick = () => void listen(play)
   get('#another', dialog).onclick = () => {

@@ -7,7 +7,15 @@ const core = release.core.map(resolve)
 const pictures = release.optional.filter((name) => name.endsWith('.webp')).map(resolve)
 const resources = new Set([...core, ...release.optional.map(resolve)])
 const index = resolve('index.html')
-const play = resolve('play.html')
+const shortcuts = new Set([root.href, ...release.aliases.map(resolve)])
+const audio = new Map()
+const canonical = new Map()
+for (const name of release.core.filter((path) => path.startsWith('audio/'))) {
+  const path = resolve(name)
+  const versioned = path + '?v=' + encodeURIComponent(release.hashes[name].slice(0, 12))
+  audio.set(path, versioned)
+  canonical.set(versioned, path)
+}
 
 async function save(cache, path, response) {
   if (
@@ -27,7 +35,7 @@ async function save(cache, path, response) {
 }
 
 // Limit slow transfers so they can be retried without restarting the application.
-async function download(cache, path, url = path) {
+async function download(cache, path, url = audio.get(path) || path) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 18000)
   try {
@@ -45,14 +53,44 @@ self.addEventListener('install', (event) => {
     (async () => {
       // A stalled recording must not keep the old installation active.
       const cache = await caches.open(key)
-      if (!(await download(cache, index)) && !(await download(cache, index, play))) {
+      let ready = await download(cache, index)
+      for (const alias of release.aliases) {
+        if (ready) break
+        ready = await download(cache, index, resolve(alias))
+      }
+      if (!ready) {
         await caches.delete(key)
         throw Error('No matching game document available')
+      }
+      // Chromium can notify an open tab before the activate handler even runs.
+      // Finish copying before handover. The old worker keeps serving the old cache.
+      for (const name of await caches.keys()) {
+        if (name.startsWith(prefix) && name !== key) await migrate(name).catch(() => {})
       }
       await self.skipWaiting()
     })(),
   )
 })
+// Carry over already downloaded illustrations after rechecking them. Tabs opened
+// before 2.1 use fixed byte offsets and request packs without a version. Keep their
+// original cached bytes separately for this update only, with no network transfer.
+const previousPack = (url) => url + '?legacy=2.0'
+async function migrate(name) {
+  const previous = await caches.open(name)
+  const current = await caches.open(key)
+  for (const request of await previous.keys()) {
+    const url = request.url
+    if (!resources.has(url)) continue
+    if (url.endsWith('.webp')) {
+      const picture = await previous.match(request)
+      if (picture) await save(current, url, picture)
+    } else if (url.endsWith('.data') && audio.has(url)) {
+      const pack = await previous.match(request)
+      if (pack && pack.url === url) await current.put(previousPack(url), pack)
+    }
+  }
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
@@ -137,11 +175,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return
   if (request.mode === 'navigate') url.search = ''
-  const path = url.href === root.href || url.href === play ? index : url.href
+  const path = shortcuts.has(url.href) ? index : canonical.get(url.href) || url.href
   if (!resources.has(path)) return
   event.respondWith(
     (async () => {
       const cache = await caches.open(key).catch(() => null)
+      if (!url.search && audio.has(path) && path.endsWith('.data') && request.mode !== 'navigate') {
+        // Only 2.0 asks for a pack without a version. An old, partially downloaded
+        // installation must never slice a new recording with the old byte index.
+        const previous = cache && (await cache.match(previousPack(path)).catch(() => null))
+        return previous || new Response(null, { status: 409, statusText: 'Reload to update recordings' })
+      }
       const hit = request.cache !== 'reload' && cache && (await cache.match(path).catch(() => null))
       if (hit) return hit
       const response = await fetch(request)

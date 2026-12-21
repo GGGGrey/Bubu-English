@@ -19,7 +19,7 @@ const required = [
   'voice/english.data',
 ]
 const permitted =
-  /^(?:\.nojekyll|(?:index|play|lite)\.html|manifest\.webmanifest|sw\.js|(?:art|assets|audio|licenses|voice)\/[\w.-]+\.(?:webp|png|css|js|woff2|mp3|txt|json|data|wasm))$/
+  /^(?:\.nojekyll|(?:index|play|voice|lite)\.html|manifest\.webmanifest|sw\.js|(?:art|assets|audio|licenses|voice)\/[\w.-]+\.(?:webp|png|css|js|woff2|mp3|txt|json|data|wasm))$/
 const verify = (paths) => {
   for (const file of required) assert(paths.includes(file), 'Missing required asset ' + file)
   for (const file of paths) assert(permitted.test(file), 'Unexpected path in Pages tree: ' + file)
@@ -43,6 +43,7 @@ try {
   const paths = git('ls-tree', '-r', '--name-only', tree).split('\n')
   verify(paths)
   assert(paths.includes('play.html'), 'Missing direct game link')
+  assert(paths.includes('voice.html'), 'Missing new recording link')
   assert(paths.includes('lite.html'), 'Missing single-file backup')
   console.log('Verified', paths.length, 'site files for Bubu English', version, 'at', head)
   if (preview) {
