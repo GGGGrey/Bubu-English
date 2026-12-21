@@ -1,0 +1,6 @@
+node_modules/
+dist/
+screenshots/
+Bubu-English-offline.html
+*.log
+.DS_Store

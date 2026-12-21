@@ -1,0 +1,295 @@
+#play.rescue {
+  background: linear-gradient(#6dceff, #ffeff7 75%, #b7b7fd);
+}
+#valley {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 112%;
+  height: 100%;
+  background: url(/art/snow.webp) center / cover no-repeat;
+  will-change: transform;
+}
+.road {
+  position: absolute;
+  bottom: 17%;
+  height: 14%;
+  left: 0;
+  width: 100%;
+  background:
+    radial-gradient(ellipse 22% 4% at 42% 26%, #8896de50, transparent),
+    radial-gradient(ellipse 39% 3% at 60% 45%, #fff, transparent),
+    radial-gradient(ellipse 21% 2.5% at 38% 84%, #8896de50, transparent),
+    radial-gradient(ellipse 32% 3% at 80% 62%, #fff, transparent);
+  background-size: 23vw 100%;
+}
+#jeep {
+  --drive: 0;
+  position: absolute;
+  width: min(71vw, 96vmin);
+  aspect-ratio: 1.5;
+  bottom: 21%;
+  left: calc(-5% + var(--drive) * 11%);
+  transition: margin 0.7s;
+  cursor: pointer;
+  border-radius: 35%;
+}
+.chassis,
+.jeep-art {
+  position: absolute;
+  display: block;
+  inset: 0;
+  transform-origin: 35% 80%;
+}
+.driving .chassis {
+  animation: ride 0.37s infinite alternate ease-in-out;
+}
+@keyframes ride {
+  0% {
+    translate: 0 0.08%;
+    rotate: 0.15deg;
+  }
+  60% {
+    translate: 0 -0.68%;
+    rotate: -0.46deg;
+  }
+  100% {
+    translate: 0 0%;
+    rotate: -0.16deg;
+  }
+}
+.jeep-art {
+  background: url(/art/jeep.webp) center/100% 100% no-repeat;
+}
+.shadow {
+  display: block;
+  position: absolute;
+  bottom: -0.6%;
+  width: 82%;
+  left: 10%;
+  height: 8%;
+  background: radial-gradient(ellipse, #322c59a1 3%, #43357873 36%, #52488c00 72%);
+  z-index: 0;
+}
+.chassis .beacon {
+  width: 16%;
+  left: 64%;
+  top: 36.6%;
+}
+.chassis .headlight {
+  left: 70%;
+  top: 54.6%;
+  width: 13%;
+  animation-duration: 1s;
+}
+.wheel {
+  position: absolute;
+  display: block;
+  aspect-ratio: 1;
+  width: 16.93%;
+  left: 16.86%;
+  top: 70.32%;
+  transform: scaleX(0.918);
+}
+.wheel.front {
+  left: 54.17%;
+  top: 71.37%;
+}
+.wheel i {
+  position: absolute;
+  display: block;
+  inset: 0;
+  clip-path: circle(49%);
+  will-change: rotate;
+  background-image: url(/art/jeep.webp);
+  background-size: 543.6% 393.84%;
+  background-position: 19.69% 94.22%;
+}
+.wheel.front i {
+  background-position: 65.38% 95.7%;
+}
+#destination {
+  --drive: 0;
+  position: absolute;
+  display: block;
+  width: min(22vw, 31vmin);
+  aspect-ratio: 1;
+  right: calc(0.8% + var(--drive) * 3%);
+  bottom: 28%;
+  transition:
+    width 0.6s,
+    right 0.6s,
+    bottom 0.6s;
+}
+.penguin {
+  position: absolute;
+  aspect-ratio: 1;
+  display: block;
+  background: url(/art/penguins.webp) no-repeat;
+  z-index: 1;
+}
+.penguin.single {
+  background-size: 220% auto;
+  background-position: 0% 74%;
+}
+#chick {
+  inset: 0;
+  width: 100%;
+  animation: wave 2.5s infinite;
+  transform-origin: 50% 90%;
+  border-radius: 45%;
+}
+@keyframes wave {
+  0%,
+  18%,
+  100% {
+    rotate: 0deg;
+  }
+  7% {
+    rotate: 6deg;
+  }
+  12% {
+    rotate: -3deg;
+  }
+}
+#destination .shadow {
+  width: 73%;
+  bottom: -2.2%;
+  left: 10%;
+}
+.penguin.pair {
+  background-size: 184% auto;
+  background-position: 100% 46%;
+  width: 100%;
+  inset: 0;
+  cursor: pointer;
+}
+.rider {
+  width: 25%;
+  left: 10%;
+  top: 24.2%;
+  opacity: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 77%, 64% 71%, 56% 82%, 30% 83%, 25% 87%, 0 88%);
+}
+.riding:not(.arrived) .rider {
+  opacity: 1;
+}
+.arrived #destination {
+  width: min(41vw, 57vh);
+  right: 4%;
+  bottom: 23%;
+  animation: appear 0.5s ease-out;
+}
+.arrived #destination .heart {
+  width: 8%;
+  left: 20%;
+  top: 5%;
+}
+.arrived #destination .shadow {
+  width: 92%;
+  left: 4%;
+}
+.arrived #jeep {
+  margin-left: -14vw;
+}
+.heart {
+  position: absolute;
+  display: block;
+  z-index: 1;
+  top: -6%;
+  left: 17%;
+  width: 12.4%;
+  aspect-ratio: 1;
+  rotate: 30deg;
+  background: #ff7a95;
+  border-radius: 0 0 24% 0;
+  filter: drop-shadow(0 0 0.3vmin white) drop-shadow(0 1px 0.18vmin #fe436a);
+  animation: beat 1.3s ease-in-out infinite;
+}
+.heart:before,
+.heart:after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: #ff7a95;
+  inset: 0;
+}
+.heart:before {
+  top: -52%;
+  bottom: 52%;
+}
+.heart:after {
+  left: -52%;
+  right: 52%;
+}
+@keyframes beat {
+  0%,
+  40%,
+  100% {
+    scale: 1;
+  }
+  16% {
+    scale: 1.15;
+  }
+  28% {
+    scale: 1.04;
+  }
+}
+#go {
+  --hi: #c1ff5d;
+  --bg: #70d60a;
+  --mid: #55bb05;
+  --lo: #319208;
+}
+#stop {
+  --hi: #ff948a;
+  --bg: #ff3e28;
+  --mid: #fa2115;
+  --lo: #bf1413;
+}
+#controls .hint {
+  animation: guide 1.15s infinite alternate;
+  outline: 0.45vmin solid #fff6bb;
+  outline-offset: 0.45vmin;
+}
+@keyframes guide {
+  to {
+    scale: 1.055;
+    filter: drop-shadow(0 0 1.25vmin #ffca02) brightness(1.12);
+  }
+}
+@media (min-aspect-ratio: 3/2) {
+  #jeep {
+    left: calc(-2% + var(--drive) * 18%);
+    width: min(62vw, 92vh);
+  }
+  #destination {
+    right: calc(5% + var(--drive) * 6%);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #valley {
+    background-size: auto 100%;
+    background-position: 59% center;
+  }
+  #jeep {
+    width: 89vw;
+    bottom: 24%;
+    left: calc(-9% + var(--drive) * 12%);
+  }
+  #destination {
+    width: 31vw;
+    bottom: calc(24% + 42vw);
+    right: calc(2% + var(--drive) * 4%);
+  }
+  .arrived #destination {
+    width: 52vw;
+    bottom: calc(24% + 29vw);
+    right: 2%;
+  }
+  .arrived #jeep {
+    margin-left: -16vw;
+  }
+  .rescue #controls {
+    bottom: 6%;
+  }
+}

@@ -1,0 +1,297 @@
+#play.map {
+  background: #87dcff url(/art/map.webp) center/cover no-repeat;
+}
+.world {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  width: max(100%, min(132vw, 177.69vh));
+  height: max(100%, min(56.28vw, 112vh));
+  background: url(/art/map.webp) center / 100% 100% no-repeat;
+}
+.gate {
+  z-index: 1;
+}
+.gate {
+  position: absolute;
+  top: 8%;
+  height: 29%;
+  width: 25%;
+  border-radius: 40%;
+}
+.gate.magic {
+  left: 13.5%;
+}
+.gate.rescue {
+  left: 63.3%;
+}
+.world .map-label {
+  font-size: clamp(18px, 3.3vmin, 37px);
+  padding: 0.32em 0.75em 0.38em 0.54em;
+  letter-spacing: 0.012em;
+  position: absolute;
+  top: 94%;
+  transform: translateY(-50%);
+  gap: 0.19em;
+  pointer-events: auto;
+  animation: float 2.1s ease-in-out infinite alternate;
+  transition: scale 0.15s;
+  border-width: 0.116em;
+}
+.world .map-label .icon {
+  width: 0.74em;
+  height: 0.74em;
+}
+#rescue .map-label {
+  animation-delay: -1.9s;
+}
+.world .badge {
+  position: absolute;
+  right: -0.58em;
+  top: -0.49em;
+  color: #ffd845;
+  rotate: 15deg;
+}
+.world .badge .icon {
+  width: 1.35em;
+  height: 1.35em;
+  stroke: #fff9d7;
+  stroke-width: 1.3;
+  filter: drop-shadow(0 2px 0 #e29431);
+}
+#bubu {
+  left: 30%;
+  top: 38%;
+  width: 19%;
+  height: 31%;
+}
+#lumi {
+  left: 49%;
+  top: 33%;
+  width: 19%;
+  height: 37%;
+}
+#rabbit {
+  left: 13%;
+  width: 16%;
+  top: 41%;
+  height: 19%;
+}
+#strawberry {
+  left: 72%;
+  width: 17%;
+  top: 37%;
+  height: 22%;
+}
+#dog {
+  left: 12%;
+  width: 21%;
+  top: 61%;
+  height: 26%;
+}
+#sing {
+  left: 68%;
+  width: 20%;
+  top: 61%;
+  height: 25%;
+}
+#water {
+  left: 40%;
+  top: 71%;
+  width: 20%;
+  height: 28%;
+}
+#helloThere {
+  left: 35%;
+  width: 30%;
+  height: 12%;
+  top: 0;
+}
+.world .beacon {
+  left: 79.25%;
+  top: 4.05%;
+  width: 3.9%;
+}
+.world .wand {
+  left: 47.2%;
+  top: 34.6%;
+  width: 6.1%;
+}
+.world .falls {
+  position: absolute;
+  left: 44%;
+  top: 86%;
+  width: 12%;
+  height: 9%;
+  opacity: 0.4;
+  filter: blur(3px);
+  mask-image: radial-gradient(ellipse, black, transparent 72%);
+  background: repeating-linear-gradient(#fff1 0%, #fff6 20%, #fff2 30%, #fff9 50%);
+  background-size: 100% 80%;
+  animation: water 1.55s infinite linear;
+}
+@keyframes water {
+  to {
+    background-position: 0 200%;
+  }
+}
+.world .gemTip {
+  left: 23.9%;
+  top: 14%;
+  animation-delay: -0.6s;
+}
+.world .starTip {
+  left: 71.9%;
+  top: 12.5%;
+  animation-delay: -1.9s;
+}
+.world .lightTip {
+  left: 56.2%;
+  top: 50.6%;
+  animation-delay: -1.2s;
+  width: 2.8%;
+}
+.map .peek {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  color: #6539a0;
+  font-size: clamp(24px, 5.1vmin, 60px);
+  font-weight: 650;
+  background: #fff9e9;
+  border-radius: 99px;
+  box-shadow: 0 4px 12px #4a221d44;
+  padding: 0.21em 0.61em 0.28em;
+  line-height: 1;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+.map .peek.show {
+  opacity: 1;
+}
+@media (max-aspect-ratio: 999/1000) {
+  #play.map {
+    background-image: url(/art/tall.webp);
+  }
+  .world {
+    background-image: url(/art/tall.webp);
+    height: max(100%, min(177.68vw, 115vh));
+    width: 100%;
+    top: 50%;
+    translate: -50% -50%;
+  }
+  .gate {
+    top: 16%;
+    height: 19%;
+    width: 42%;
+  }
+  .gate.magic {
+    left: 0;
+  }
+  .gate.rescue {
+    left: 57%;
+  }
+  .world .gate .map-label {
+    top: 89%;
+  }
+  .world .gate.rescue .map-label {
+    left: 54%;
+    transform: translate(-50%, -50%);
+  }
+  .world .map-label {
+    font-size: clamp(18px, 4.2vw, 29px);
+    padding: 0.32em 0.5em 0.38em 0.43em;
+    top: 93%;
+  }
+  #bubu {
+    left: 15%;
+    top: 35%;
+    width: 33%;
+    height: 20%;
+  }
+  #lumi {
+    left: 50%;
+    top: 33%;
+    width: 34%;
+    height: 23%;
+  }
+  #rabbit {
+    left: 2%;
+    width: 35%;
+    top: 55%;
+    height: 12%;
+  }
+  #strawberry {
+    left: 66%;
+    width: 33%;
+    top: 54%;
+    height: 13%;
+  }
+  #dog {
+    left: 3%;
+    width: 36%;
+    top: 68%;
+    height: 15%;
+  }
+  #sing {
+    left: 64%;
+    width: 33%;
+    top: 68%;
+    height: 15%;
+  }
+  #water {
+    left: 36%;
+    top: 76%;
+    width: 28%;
+    height: 21%;
+  }
+  #helloThere {
+    left: 24%;
+    width: 51%;
+    height: 8%;
+    top: 7.8%;
+  }
+  .world .beacon {
+    left: 83.6%;
+    top: 15%;
+    width: 6.9%;
+  }
+  .world .wand {
+    left: 45%;
+    top: 33.2%;
+    width: 10%;
+  }
+  .world .gemTip {
+    left: 19.4%;
+    top: 20.5%;
+  }
+  .world .starTip {
+    left: 74.3%;
+    top: 21.5%;
+  }
+  .world .lightTip {
+    left: 62.2%;
+    top: 42.2%;
+  }
+  .world .falls {
+    left: 40%;
+    width: 20%;
+    top: 89%;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 5/4) {
+  .world {
+    width: 126%;
+    height: 100%;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .world .map-label {
+    top: 94%;
+  }
+}

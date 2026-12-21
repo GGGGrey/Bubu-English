@@ -1,0 +1,287 @@
+#play.magic {
+  background: linear-gradient(#a08df9, #ffc0d8 47%, #c3b2ec);
+}
+.castle-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: clamp(100%, 75vw, 133%);
+  background: url(/art/castle.webp) center/100% 100% no-repeat;
+}
+.roofs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+.roofs path {
+  opacity: 0;
+  transition:
+    opacity 0.58s,
+    fill 0.32s;
+}
+.roofs path.lit {
+  opacity: 0.86;
+}
+.castle-art .wand {
+  left: 37.6%;
+  top: 19.6%;
+  width: 6.3%;
+}
+.castle-art .tiara {
+  left: 18.4%;
+  top: 14.6%;
+}
+.castle-art .door {
+  left: 71%;
+  top: 36%;
+  width: 15%;
+  opacity: 0;
+  animation: none;
+}
+.castle-art.shining .door {
+  animation: pulse 1.2s infinite alternate;
+}
+.castle-art .princess {
+  left: 4%;
+  top: 14%;
+  height: 53%;
+  width: 34%;
+}
+.castle-art .tower {
+  left: 48%;
+  top: 19%;
+  height: 33%;
+  width: 49%;
+}
+.magic .bubble {
+  color: #562584;
+  left: 47%;
+  font-size: clamp(25px, min(8.5vmin, 6.7vw), 86px);
+}
+#gems {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: min(6vw, 7vmin);
+  position: absolute;
+  bottom: calc(var(--bottom) + 18vmin);
+  width: 100%;
+  pointer-events: none;
+}
+#play .gem {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  touch-action: none;
+  pointer-events: auto;
+  width: clamp(86px, min(19vw, 24.6vmin), 250px);
+  aspect-ratio: 1.19;
+  filter: drop-shadow(0 1.2vmin 0.6vmin #6b4c8d65);
+  -webkit-user-drag: none;
+  border-radius: 25%;
+}
+.gem .base {
+  position: absolute;
+  display: block;
+  width: 99%;
+  bottom: 0;
+  height: 32%;
+  border-radius: 50%;
+  background: linear-gradient(
+    100deg,
+    #b85d21,
+    #ffce6b 8%,
+    #fff4a6 14%,
+    #db801f 30%,
+    #ac4a14 44%,
+    #ffc66c 60%,
+    #ffe99e 80%,
+    #ab441c
+  );
+  box-shadow:
+    inset 0 -0.28vmin 0 #ffa12b,
+    inset 0 -0.45vmin 0 #fff3a8,
+    0 0.22vmin 0 #b96512;
+}
+.base:before {
+  content: '';
+  position: absolute;
+  inset: -19% 0 20%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #efddff, #fff8ff 93%, #ffdb85 96%);
+  box-shadow:
+    0 0.24vmin 0.22vmin #d06a16,
+    inset 0 -0.64vmin 0.35vmin #deadff55;
+}
+.base i {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  translate: -50% -50%;
+  width: 21%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffdb76, #f69e42 55%, #b85518);
+  border: 0.24vmin solid #fff2a8;
+  color: white;
+  box-shadow: 0 0.18vmin 0.4vmin #71302c;
+  transition: background-color 0.3s;
+}
+.base i .icon {
+  width: 82%;
+  height: 82%;
+}
+.gem.used .base i {
+  background: var(--hue);
+  box-shadow: 0 0 1vmin var(--hue);
+}
+.gem-float {
+  width: 90%;
+  aspect-ratio: 172/125;
+  display: block;
+  position: absolute;
+  top: -4%;
+  left: 5%;
+  animation: float 1.85s ease-in-out infinite alternate;
+  transition: scale 0.16s;
+}
+.gem:nth-child(2) .gem-float {
+  animation-delay: -1.5s;
+}
+.gem:nth-child(3) .gem-float {
+  animation-delay: -0.8s;
+}
+.gem .glint {
+  top: 7%;
+  left: 9%;
+  width: 26%;
+  animation-duration: 3.3s;
+}
+.gem:nth-child(2) .glint {
+  animation-delay: -1s;
+}
+.gem:nth-child(3) .glint {
+  animation-delay: -2s;
+}
+.crystal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.4vmin 0.65vmin #fff);
+}
+.gem.hint .gem-float:after {
+  content: '';
+  position: absolute;
+  left: -12%;
+  top: 24%;
+  height: 54%;
+  width: 124%;
+  border-radius: 50%;
+  border: 0.5vmin solid #fffbd0;
+  box-shadow:
+    0 0 1vmin 2px #ffcb12,
+    inset 0 0 0.7vmin 1px #ffe74d;
+  animation: halo 1.3s infinite ease-in-out alternate;
+  rotate: -8deg;
+  z-index: -1;
+}
+.gem.hint .gem-float {
+  scale: 1.14;
+  filter: drop-shadow(0 0 1.35vmin #fff7a6);
+}
+.gem.drag {
+  z-index: 4;
+}
+.gem.drag .gem-float {
+  animation: none;
+  scale: 1.1;
+}
+@keyframes halo {
+  to {
+    rotate: 8deg;
+    opacity: 0.78;
+  }
+}
+.spell {
+  font-size: 9vmin;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  filter: drop-shadow(0 0 0.15em white) drop-shadow(0 0 0.4em currentColor);
+  pointer-events: none;
+}
+.completed #gems {
+  bottom: calc(var(--bottom) + 19vmin);
+}
+@media (min-aspect-ratio: 3/2) {
+  #gems {
+    justify-content: flex-end;
+    padding-right: 10%;
+    gap: 7vmin;
+  }
+}
+.roofs.tall {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .castle-art {
+    background-image: url(/art/castle-tall.webp);
+    top: 50%;
+    translate: 0 -50%;
+    height: clamp(100%, 177.68vw, 121%);
+  }
+  .roofs.wide {
+    display: none;
+  }
+  .roofs.tall {
+    display: block;
+  }
+  .castle-art .wand {
+    left: 46%;
+    top: 25%;
+    width: 11%;
+  }
+  .castle-art .tiara {
+    left: 20%;
+    top: 22.7%;
+    width: 7%;
+  }
+  .castle-art .door {
+    top: 37%;
+    left: 66%;
+    width: 26%;
+  }
+  .castle-art .tower {
+    top: 24%;
+    height: 22%;
+  }
+  .castle-art .princess {
+    top: 23%;
+    height: 31%;
+    width: 40%;
+  }
+  .magic .bubble {
+    left: 50%;
+    font-size: min(7.55vw, 5.8vh);
+  }
+  #gems {
+    bottom: calc(18% + 4.8vw);
+    gap: 4vw;
+  }
+  #play .gem {
+    width: 27vw;
+  }
+  .magic #controls {
+    height: clamp(64px, 22vw, 14vh);
+    bottom: 6vh;
+  }
+  .magic.completed #gems {
+    bottom: 21%;
+  }
+}

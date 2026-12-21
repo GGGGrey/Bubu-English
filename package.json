@@ -1,0 +1,28 @@
+{
+  "name": "bubu-english",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "start": "node server.mjs",
+    "portable": "node scripts/portable.mjs",
+    "test:privacy": "node tests/privacy.mjs",
+    "test:voice": "node tests/voice.mjs magic && node tests/voice.mjs rescue",
+    "test:portable": "node tests/play.mjs --portable",
+    "test": "node tests/play.mjs",
+    "test:language": "node tests/language.mjs",
+    "test:pages": "node tests/pages.mjs",
+    "deploy": "npm run build && node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/fredoka": "^5.2.0",
+    "@sherpaw/kws": "0.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^8.0.0",
+    "playwright": "^1.58.0"
+  }
+}

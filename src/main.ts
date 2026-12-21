@@ -1,0 +1,243 @@
+import '@fontsource-variable/fredoka/wght.css'
+import './style.css'
+import { mapScene } from './map'
+import { magicScene } from './magic'
+import { rescueScene } from './rescue'
+import { Session, play, get, on } from './scene'
+import { climate } from './fx'
+import { state, words, save, canSave, resetProgress } from './store'
+import type { Scene, Level } from './store'
+import { icon } from './art'
+import * as sound from './sound'
+import * as voice from './voice'
+import { bindFamily, languagePanel, playAlongPanel } from './family'
+
+const nav = document.querySelector<HTMLElement>('#nav')!
+const overlay = document.querySelector<HTMLElement>('#overlay')!
+const note = document.querySelector<HTMLElement>('#notice')!
+let current: Session,
+  micAllowed = false,
+  hide = 0
+function notice(message: string) {
+  note.textContent = message
+  note.classList.add('show')
+  clearTimeout(hide)
+  hide = window.setTimeout(() => note.classList.remove('show'), 3200)
+}
+function soundButton() {
+  const b = get('#sound', nav)
+  b.innerHTML = icon(state.sound ? 'sound' : 'mute')
+  b.setAttribute('aria-label', state.sound ? '关闭声音' : '打开声音')
+  b.setAttribute('aria-pressed', String(state.sound))
+}
+function toggleSound() {
+  state.sound = !state.sound
+  sound.silence()
+  sound.updateVolume()
+  soundButton()
+  save()
+  if (state.sound) {
+    sound.chime()
+    if (overlay.firstChild) return
+    if (current.name === 'map') void sound.say('helloThere', 'map-zh')
+    else current.prompt()
+  }
+}
+function closePanel() {
+  const modal = overlay.querySelector('dialog')
+  if (modal) sound.silence()
+  modal?.close()
+  overlay.replaceChildren()
+}
+function panel(title: string, content: string, small = false) {
+  closePanel()
+  overlay.innerHTML = `<dialog aria-label="${title}" class="${small ? 'small' : ''}">
+    <header><h2>${title}</h2><button id="close" class="round" aria-label="关闭">${icon('close')}</button></header>
+    <div class="scroll">${content}</div></dialog>`
+  const dialog = get<HTMLDialogElement>('dialog', overlay)
+  get('#close', overlay).onclick = closePanel
+  dialog.oncancel = closePanel
+  dialog.onclose = () => {
+    if (overlay.contains(dialog)) overlay.replaceChildren()
+  }
+  dialog.onclick = (e) => {
+    if (e.target === dialog) {
+      const r = dialog.getBoundingClientRect()
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+        closePanel()
+    }
+  }
+  dialog.showModal()
+}
+function consent(level: Level) {
+  const a = Math.floor(Math.random() * 4) + 5,
+    b = Math.floor(Math.random() * 4) + 4
+  const right = a + b
+  sound.silence()
+  panel(
+    '请家长开启语音',
+    `
+   <p>点麦克风后，可以说 <strong>${level === 'rescue' ? 'Go / Stop' : 'Red / Blue / Yellow'}</strong>。识别在这台设备上完成，不上传、不保存录音。</p>
+   <p>首次使用会下载约 25 MB 的识别资源。麦克风最多开启 30 秒，再点一下、回到地图或切换应用就会关闭。全程也可以用手玩。</p>
+   <p class="equation">家长确认 · ${a} + ${b} = ?</p>
+   <form class="answers" id="parent-gate">
+    <input id="sum" aria-label="算式答案" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="答案" pattern="[0-9]{1,2}" required>
+    <button class="action" type="submit">开启语音</button>
+   </form>
+   <p id="explain" role="status">输入正确答案后会向浏览器请求麦克风权限。</p>
+   <button id="without" class="plain">只用触摸玩</button>`,
+    true,
+  )
+  get('#without', overlay).onclick = closePanel
+  const input = get<HTMLInputElement>('#sum', overlay)
+  get<HTMLFormElement>('#parent-gate', overlay).onsubmit = (e) => {
+    e.preventDefault()
+    if (Number(input.value) !== right) {
+      input.select()
+      get('#explain', overlay).textContent = '请家长再试一次，或者选择触摸。'
+      return
+    }
+    closePanel()
+    micAllowed = true
+    toggleMic()
+  }
+}
+function toggleMic() {
+  const game = current
+  if (game.finished || game.name === 'map') return
+  if (import.meta.env.MODE === 'portable') {
+    if (!state.sound) toggleSound()
+    else game.prompt()
+    return
+  }
+  if (voice.active()) {
+    voice.stopMic()
+    return
+  }
+  if (!voice.available()) {
+    notice('当前浏览器不支持麦克风，可以直接用手玩')
+    return
+  }
+  if (!micAllowed) {
+    consent(game.name)
+    return
+  }
+  void voice.listen(game.name, (w) => game.command(w, true), notice)
+}
+function parent() {
+  const { wins, counts, discoveries } = state.progress
+  const settings = [
+    ['sound', '游戏声音', '角色语音与互动音效'],
+    ['music', '背景音乐', '轻柔的音乐盒旋律'],
+  ] as const
+  panel(
+    '家长小屋',
+    `${languagePanel()}<section class="settings">
+  ${settings.map(([key, label, help]) => `<button class="pref" role="switch" data-key="${key}" aria-label="${label}" aria-checked="${state[key]}"><span>${label}<small>${help}</small></span><i></i></button>`).join('')}
+  </section>
+  <h3>放下屏幕一起玩</h3>
+  ${playAlongPanel()}
+  <p class="guide">一次玩几分钟，孩子想停就停。留意下次会不会主动选故事，换一件玩具还能不能听懂口令。</p>
+  <h3>一起玩过</h3>
+  <div class="played"><span>${icon('paw')}救援 ${wins.rescue} 次</span><span>${icon('flake')}魔法 ${wins.magic} 次</span></div>
+  <p class="guide">点布布或救援基地学 Go 和 Stop。点露米或城堡玩颜色，通关后还可以随意点宝石给城堡换色。还可以点小兔子、草莓屋、小狗屋、剧场和溪流听英语。已发现 ${discoveries.filter((d) => d !== 'helloThere').length} / 5 个彩蛋。</p>
+  <table><thead><tr><th>单词</th><th>示范</th><th>点选</th><th>有提示</th><th>语音</th></tr></thead>
+  <tbody>${words.map((w) => `<tr><th>${w}</th>${(['heard', 'tapped', 'helped', 'voice'] as const).map((k) => `<td>${counts[w][k] || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p class="guide">点选记录提示前的触摸，有提示记录中文或画面提示后的触摸。次数只能反映互动，无法判断孩子是否掌握。幼儿发音可能漏识或误识。再玩时会优先练习需要帮助的颜色。</p>
+  <p class="guide">${canSave ? '进度仅保存在本机的当前浏览器。' : '当前浏览器无法保存进度。'}${import.meta.env.MODE === 'portable' ? '离线单文件版支持触摸与跟读。点紫色喇叭可以重听，语音控制请用完整版。' : '麦克风默认关闭，首次启用须家长确认。语音在设备上识别，游戏不会上传或保存录音。'}</p>
+  <button class="plain" id="delete">清空学习记录</button>`,
+  )
+  const stopSample = bindFamily(get('dialog', overlay))
+  for (const [key] of settings) {
+    const b = get(`[data-key="${key}"]`, overlay)
+    b.onclick = () => {
+      if (key === 'sound') {
+        toggleSound()
+        stopSample()
+      } else {
+        state[key] = !state[key]
+        sound.updateVolume()
+        save()
+        sound.chime()
+      }
+      b.setAttribute('aria-checked', String(state[key]))
+    }
+  }
+  get('#delete', overlay).onclick = () => {
+    panel(
+      '清空本机记录？',
+      `<p>两段故事的次数、星星和彩蛋记录都会清空。这个操作无法撤销。</p><div class="answers"><button class="action" id="keep">保留记录</button><button class="plain" id="clear">确认清空</button></div>`,
+      true,
+    )
+    get('#keep', overlay).onclick = parent
+    get('#clear', overlay).onclick = () => {
+      resetProgress()
+      go('map')
+      notice('学习记录已清空')
+    }
+  }
+}
+function go(name: Scene) {
+  if (current) {
+    current.leave()
+    sound.chime()
+  }
+  current = new Session(name, go)
+  closePanel()
+  note.classList.remove('show')
+  climate(name)
+  sound.setScene(name)
+  play.className = name
+  delete play.dataset.paint
+  const map = name === 'map'
+  nav.innerHTML = `${map ? '' : `<button class="round" id="home" aria-label="回家">${icon('home')}</button>`}<button class="round" id="sound"></button>${map ? `<button class="round" id="parent" aria-label="家长设置">${icon('settings')}</button>` : ''}`
+  get('#sound', nav).onclick = toggleSound
+  soundButton()
+  if (map) {
+    get('#parent', nav).onclick = () => {
+      sound.silence()
+      sound.chime()
+      parent()
+    }
+    mapScene(current)
+  } else {
+    get('#home', nav).onclick = () => go('map')
+    if (name === 'magic') magicScene(current)
+    else rescueScene(current)
+    on('#mic', toggleMic)
+  }
+}
+document.addEventListener('pointerdown', sound.unlock, true)
+document.addEventListener('click', sound.unlock, true)
+document.addEventListener('keydown', (e) => {
+  sound.unlock()
+  if (overlay.firstChild || e.repeat) return
+  if (e.key === 'Escape' && current.name !== 'map') {
+    go('map')
+    return
+  }
+  if (current.finished && current.name !== 'magic') return
+  if (current.name === 'rescue') {
+    if (e.key === 'ArrowRight') current.command('go', false)
+    if (e.key === 'ArrowLeft') current.command('stop', false)
+  }
+  if (current.name === 'magic' && ['1', '2', '3'].includes(e.key)) {
+    play.querySelectorAll<HTMLButtonElement>('.gem')[Number(e.key) - 1].click()
+  }
+})
+function background() {
+  voice.stopMic()
+  sound.suspend()
+  micAllowed = false
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) background()
+})
+window.addEventListener('pagehide', background)
+go('map')
+if (import.meta.env.PROD && import.meta.env.MODE !== 'portable' && 'serviceWorker' in navigator) {
+  window.addEventListener(
+    'load',
+    () => void navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {}),
+  )
+}

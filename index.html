@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#20b5db" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Bubu English" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Bubu English · 布布奇妙世界</title>
+    <link rel="icon" type="image/png" href="/art/icon192.png" />
+    <link rel="apple-touch-icon" href="/art/icon192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" as="image" href="/art/map.webp" media="(min-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/art/tall.webp" media="(max-aspect-ratio: 999/1000)" />
+  </head>
+  <body>
+    <div id="app">
+      <main id="play"></main>
+      <canvas id="weather" aria-hidden="true"></canvas>
+      <nav id="nav" aria-label="游戏控制"></nav>
+      <div id="overlay"></div>
+      <div id="notice" role="status"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

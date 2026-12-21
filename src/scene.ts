@@ -1,0 +1,113 @@
+import { icon, micButton } from './art'
+import * as sound from './sound'
+import { narration } from './cues'
+import { burst, center, celebrate } from './fx'
+import { stopMic } from './voice'
+import { state, win } from './store'
+import type { Scene, Level, Word } from './store'
+
+export const play = document.querySelector<HTMLElement>('#play')!
+export const get = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = play) =>
+  root.querySelector<T>(selector)!
+export function on(selector: string, action: () => void) {
+  get(selector).onclick = action
+}
+export function bounce(el: Element) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    el.animate([{ scale: 1 }, { scale: 0.89, offset: 0.32 }, { scale: 1.06, offset: 0.66 }, { scale: 1 }], {
+      duration: 330,
+      easing: 'ease-out',
+    })
+}
+export function flash(el: Element, color = '', n = 16, kind = 'star') {
+  bounce(el)
+  burst(center(el), color, n, kind)
+}
+
+export class Session {
+  private timers = new Set<number>()
+  private frameId = 0
+  alive = true
+  finished = false
+  command: (word: Word, voice: boolean) => void = () => {}
+  prompt: () => void = () => {}
+  constructor(
+    public name: Scene,
+    public navigate: (s: Scene) => void,
+  ) {}
+  after(delay: number, fn: () => void) {
+    const id = window.setTimeout(() => {
+      this.timers.delete(id)
+      if (this.alive) fn()
+    }, delay)
+    this.timers.add(id)
+    return () => {
+      clearTimeout(id)
+      this.timers.delete(id)
+    }
+  }
+  loop(fn: (dt: number, t: number) => void) {
+    let last = performance.now()
+    const tick = (t: number) => {
+      if (!this.alive || this.finished) return
+      const dt = Math.max(0, Math.min((t - last) / 1000, 0.25))
+      last = t
+      if (!document.hidden && !document.querySelector('dialog[open]')) fn(dt, t / 1000)
+      this.frameId = requestAnimationFrame(tick)
+    }
+    this.frameId = requestAnimationFrame(tick)
+  }
+  clear() {
+    for (const t of this.timers) clearTimeout(t)
+    this.timers.clear()
+    cancelAnimationFrame(this.frameId)
+    stopMic()
+    sound.silence()
+  }
+  leave() {
+    this.alive = false
+    this.clear()
+  }
+  hud(extra: string) {
+    return `<button class="bubble" id="bubble" aria-label="再听一次"><span id="phrase" lang="en" aria-live="polite"></span>${icon('sound')}</button>
+      <div id="controls">${extra.replace('@mic', micButton())}</div>`
+  }
+  phrase(text: string) {
+    get('#phrase').innerHTML = text
+    get('#bubble').setAttribute('aria-label', '再听一次 ' + get('#phrase').innerText)
+    bounce(get('#bubble'))
+  }
+  complete(level: Level) {
+    if (this.finished) return
+    this.finished = true
+    document.querySelector<HTMLDialogElement>('#overlay dialog')?.close()
+    this.clear()
+    win(level)
+    const magic = level === 'magic'
+    const next = magic ? 'rescue' : 'magic'
+    this.phrase(magic ? 'Beautiful!' : 'We did it!')
+    const first = state.progress.wins[level] === 1
+    this.prompt = () =>
+      void narration(magic ? 'beautiful' : 'saved', magic ? 'castle-zh' : 'saved-zh', first)
+    play.classList.add('completed')
+    sound.chime('win')
+    const cancelFeedback = this.after(350, () => {
+      if (magic) this.prompt()
+      else
+        void sound.say('thank', 'saved', ...(first || state.language === 'bilingual' ? ['saved-zh'] : []))
+    })
+    celebrate()
+    const controls = get('#controls')
+    controls.innerHTML = `<button class="big replay" id="replay" aria-label="再玩一次">${icon('again')}<span>Again!</span></button>
+      <button class="round home-end" id="home-end" aria-label="回到地图">${icon('home')}</button>
+      <button class="big next ${next}" id="next" aria-label="${magic ? '玩小狗救援' : '玩冰雪魔法'}">${icon(magic ? 'paw' : 'flake')}<span>${magic ? 'Rescue' : 'Magic'}</span></button>`
+    on('#replay', () => this.navigate(level))
+    on('#next', () => this.navigate(next))
+    on('#home-end', () => this.navigate('map'))
+    get('#bubble').onclick = this.prompt
+    play.querySelectorAll<HTMLButtonElement>('.friend, #jeep').forEach((b) => (b.disabled = true))
+    if (state.progress.wins[level] === 1)
+      this.after(800, () => burst(center(get('#home-end')), '#ffc90f', 15))
+    return cancelFeedback
+  }
+}
