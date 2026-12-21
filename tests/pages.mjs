@@ -52,7 +52,8 @@ try {
   assert(check.pages.includes(target.href + 'index.html'))
   assert(check.pages.includes(target.href + 'audio/blue-zh.mp3'))
   const styles = check.pages.find((u) => u.includes('/assets/') && u.endsWith('.css'))
-  const css = await (await page.request.get(styles)).text()
+  // Read styles with the same page, service worker and network configuration as the child sees.
+  const css = await page.evaluate(async (url) => (await fetch(url)).text(), styles)
   for (const [, file] of css.matchAll(/url\((?:["']?)([^"'()]+)(?:["']?)\)/g)) {
     assert(check.pages.includes(new URL(file, styles).href), 'Style asset not in offline cache: ' + file)
   }

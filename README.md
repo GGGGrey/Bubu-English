@@ -1,10 +1,14 @@
 # Bubu English · 布布奇妙世界
 
+**[▶ 开始游戏](https://ggggrey.github.io/Bubu-English/)**　·　[选择语音](#选择语音)　·　[亲子玩法](#放下屏幕一起玩)
+
 这本互动绘本适合刚接触英语的孩子和大人一起玩。用 **Go** 和 **Stop** 接小企鹅回家，用 **Blue、Red、Yellow** 给城堡变色。推荐 iPad 横屏，手机竖屏也可以玩。
 
 ## 在 iPad 上打开
 
-GitHub Pages 发布成功后，用 Safari 打开 [Bubu English 游戏](https://ggggrey.github.io/Bubu-English/)。点「分享」→「添加到主屏幕」，以后轻点图标就能玩。第一次请联网打开。浏览器通常要等第一次触摸才允许发声。主屏幕版和浏览器版的本机存储有可能相互独立。
+用 Safari 打开 [https://ggggrey.github.io/Bubu-English/](https://ggggrey.github.io/Bubu-English/)。点「分享」→「添加到主屏幕」，以后轻点图标就能玩。从主屏幕第一次打开时请保持联网。点一下布布或露米，就能开始听故事。主屏幕版和浏览器版的本机存储可能相互独立。
+
+<a href="https://ggggrey.github.io/Bubu-English/"><img src="docs/bubu-home.jpg" width="560" alt="打开布布奇妙世界，和布布去救援，和露米变魔法"></a>
 
 ## 第一次怎么玩
 
@@ -100,7 +104,7 @@ npm run test:portable
 
 - `npm test` 覆盖触摸、拖动、选错后的提示、两段救援、自动停车、通关、复玩、进度清除与横竖屏切换。在 Chromium 中还会断网重载。
 - `npm run test:language` 记录浏览器实际开始播放的音频，验证语言顺序、延时、打断、偏好迁移、小屏布局和亲子口令。
-- `npm run test:pages` 检查所设站点路径、离线清单、图标、音频、样式、离线重开和模型延迟加载。
+- `npm run test:pages` 检查所设站点路径、离线清单、图标、音频、样式、离线重开和模型延迟加载。检查已发布站点时可运行 `BASE_URL=https://ggggrey.github.io/Bubu-English/ npm run test:pages`。
 - `npm run test:privacy` 检查家长确认、拒绝授权、手动关闭、换关、页面隐藏和 30 秒自动停用。使用浏览器模拟设备。
 - `npm run test:voice` 把合成语音样本送入模拟麦克风，运行完整识别模型并验证游戏状态。`SAMPLE_DIR=public/audio` 可以切换至游戏配音样本。没有使用真实儿童录音。
 - `npm run test:portable` 在断网浏览器中仅提供离线 HTML 文档，验证无外部请求、音频播放与两关通关。
