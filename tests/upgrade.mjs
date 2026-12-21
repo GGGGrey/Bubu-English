@@ -6,10 +6,13 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { inspectSound } from './audible.mjs'
 // Use the real published release as a fixture, without storing an extra copy in the repo.
-if (!process.env.PREVIOUS_DIST) throw new Error('Set PREVIOUS_DIST to the published 2.0 or 2.1.1 site root')
+if (!process.env.PREVIOUS_DIST)
+  throw new Error('Set PREVIOUS_DIST to a published 2.0, 2.1.1 or 2.2.0 site root')
 const baseline = resolve(process.env.PREVIOUS_DIST)
 const tablet = existsSync(join(baseline, 'ipad.html'))
 const next = resolve(process.env.BUILD_DIR || 'dist')
+const unchangedTablet =
+  tablet && readFileSync(join(baseline, 'ipad.html')).equals(readFileSync(join(next, 'ipad.html')))
 const prefix = '/Bubu-English/'
 let dir = baseline,
   allowUpdate = false
@@ -27,6 +30,10 @@ const server = createServer((req, res) => {
   const path = url.pathname.slice(prefix.length) || 'index.html'
   // Simulate the iPad report with no audio downloads at all after switching versions.
   if (tablet && dir === next && path.startsWith('audio/')) return res.writeHead(503).end()
+  // A worker-only update must keep the hash-verified tablet page available,
+  // even if neither link can deliver the large document a second time.
+  if (unchangedTablet && dir === next && (path === 'kids.html' || path === 'ipad.html'))
+    return res.writeHead(503).end()
   const root = path === 'sw.js' && !allowUpdate ? baseline : dir
   const src = join(root, path)
   if (!inputs.has(src)) return res.writeHead(404).end()
@@ -99,7 +106,7 @@ try {
   }
   await page.goto(host + (tablet ? 'ipad.html' : ''), { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => navigator.serviceWorker?.controller)
-  await page.tap('#parent')
+  await openFamily()
   await page.waitForSelector('#offline[data-ready=yes]')
   assert.equal(await page.locator('#sample-scene').count(), tablet ? 1 : 0)
   const previous = await page.evaluate(async () => {
@@ -119,7 +126,11 @@ try {
     await caches.open('different-app:cache')
     return (await caches.keys()).find((k) => k.startsWith('bubu-english:'))
   })
-  console.log('Installed', tablet ? 'v2.1.1' : 'v2.0', previous)
+  console.log(
+    'Installed',
+    unchangedTablet ? 'unchanged tablet document' : tablet ? 'tablet' : 'v2.0',
+    previous,
+  )
   const old = await context.newPage()
   await old.goto(host + 'play.html', { waitUntil: 'domcontentloaded' })
   await old.evaluate(async () => {

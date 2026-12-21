@@ -45,13 +45,13 @@ async function save(cache, path, response) {
 }
 
 // Limit slow transfers so they can be retried without restarting the application.
-async function download(cache, path, url = audio.get(path) || path) {
+async function download(cache, path, url = audio.get(path) || path, retry = false) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 18000)
   try {
     // The tablet page just arrived in Safari. Reuse that response if possible.
     const res = await fetch(url, {
-      cache: path === tablet ? 'force-cache' : 'no-cache',
+      cache: retry ? 'reload' : path === tablet ? 'force-cache' : 'no-cache',
       signal: controller.signal,
     })
     return await save(cache, path, res)
@@ -85,7 +85,7 @@ self.addEventListener('install', (event) => {
     })(),
   )
 })
-// Carry over already downloaded illustrations after rechecking them. Tabs opened
+// Carry over unchanged tablet pages and art after checking their hashes. Tabs opened
 // before 2.1 use fixed byte offsets and request packs without a version. Keep their
 // original cached bytes separately for this update only, with no network transfer.
 const previousPack = (url) => url + '?legacy=2.0'
@@ -95,7 +95,7 @@ async function migrate(name) {
   for (const request of await previous.keys()) {
     const url = request.url
     if (!resources.has(url)) continue
-    if (url.endsWith('.webp') || audio.has(url)) {
+    if (url === tablet || url.endsWith('.webp') || audio.has(url)) {
       const cached = await previous.match(request)
       if (!cached) continue
       if (url.endsWith('.data') && cached.url === url) await current.put(previousPack(url), cached)
@@ -149,17 +149,24 @@ async function prepare(cache, tabletSource) {
   }
   const { missing, status } = await inventory(cache)
   tell(status)
-  let failures = 0
-  async function warm() {
-    while (missing.length && failures < 4 && navigator.onLine !== false) {
+  const failed = []
+  async function warm(retry = false) {
+    while (missing.length && failed.length < 4 && navigator.onLine !== false) {
       const url = missing.shift()
-      if (await download(cache, url)) {
+      if (await download(cache, url, undefined, retry)) {
         status[mode]++
         tell(status)
-      } else failures++
+      } else if (!retry) failed.push(url)
     }
   }
   await Promise.all([warm(), warm(), warm()])
+  // A single failed transfer can strand an otherwise complete install. Retry
+  // just the misses once, bypassing the HTTP cache but never the digest check.
+  // Leave sustained failures to the existing manual resume control.
+  if (!missing.length && failed.length && failed.length < 4 && navigator.onLine !== false) {
+    missing.push(...failed)
+    await warm(true)
+  }
 }
 async function handle(client, request) {
   const cache = await caches.open(key)

@@ -36,6 +36,9 @@ const server = createServer(async (req, res) => {
   const file = join(dir, path)
   if (!files.has(file)) return res.writeHead(404).end()
   requests.push(path)
+  // Drop one transfer, but keep a different file corrupt through the retry.
+  if (path === 'audio/album.data' && requests.filter((name) => name === path).length === 1)
+    return res.writeHead(503).end()
   let data = readFileSync(file)
   if (path === 'audio/home.data' && broken) {
     hold()
@@ -102,15 +105,19 @@ try {
   assert.equal(count('art/dream.webp'), 0)
   assert(!requests.some((path) => path.endsWith('.wasm') || path.startsWith('voice/')))
   const retained = count('audio/album.data')
-  assert(retained > 0)
+  assert.equal(retained, 2, 'only the interrupted pack should need a second transfer')
+  assert.equal(count('audio/home.data'), 2, 'a corrupt reply must stop after one retry')
+  assert.equal(count('audio/river.data'), 1, 'a good pack must not be reloaded')
+  assert(await cached('audio/album.data'))
   broken = false
   await action.tap()
   await ready('yes')
   assert.equal(count('audio/album.data'), retained)
+  assert.equal(count('audio/home.data'), 3)
   assert(await cached('audio/home.data'))
   await snap('ready')
   console.log(
-    'Stalled speech did not delay activation. Damaged pack rejected, then only missing files resumed.',
+    'One 503 recovered automatically. A persistently corrupt pack was rejected and only that pack resumed.',
   )
   await action.tap()
   const hdCount = readdirSync(join(dir, 'art')).filter((name) => name.endsWith('.webp')).length
@@ -120,6 +127,7 @@ try {
       !document.querySelector('#offline button').hidden,
     hdCount - 1 + ' / ' + hdCount,
   )
+  assert.equal(count('art/dream.webp'), 2)
   assert(!(await cached('art/dream.webp')))
   assert(await cached('art/tall.webp'))
   const maps = count('art/tall.webp')
